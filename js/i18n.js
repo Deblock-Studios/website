@@ -192,6 +192,25 @@ const TRANSLATIONS = {
     "account.manage": "Gérer mon compte",
     "account.logout": "Se déconnecter",
     "account.note": "La gestion du compte se fait sur deblock-studios.vercel.app/account.",
+
+    /* ── Page /account ── */
+    "accountPage.metaTitle": "Mon compte — Deblock Studios",
+    "accountPage.eyebrow": "Espace personnel",
+    "accountPage.title": "Mon compte",
+    "accountPage.sub": "Gère ton profil, ton email et ton mot de passe Deblock.",
+    "accountPage.home": "Accueil",
+    "accountPage.loading": "Chargement du compte…",
+    "accountPage.back": "Retour au site",
+    "accountPage.profile": "Profil",
+    "accountPage.profileHint": "Le pseudo et l'avatar s'affichent sur les sites Deblock.",
+    "accountPage.avatar": "Avatar (URL)",
+    "accountPage.save": "Enregistrer",
+    "accountPage.emailTitle": "Email",
+    "accountPage.emailHint": "Un email de confirmation part à la nouvelle adresse.",
+    "accountPage.newEmail": "Nouvel email",
+    "accountPage.passwordTitle": "Mot de passe",
+    "accountPage.passwordHint": "6 caractères minimum.",
+    "accountPage.newPassword": "Nouveau mot de passe",
   },
 
   en: {
@@ -382,6 +401,25 @@ const TRANSLATIONS = {
     "account.manage": "Manage my account",
     "account.logout": "Sign out",
     "account.note": "Account settings live on deblock-studios.vercel.app/account.",
+
+    /* ── /account page ── */
+    "accountPage.metaTitle": "My account — Deblock Studios",
+    "accountPage.eyebrow": "Personal space",
+    "accountPage.title": "My account",
+    "accountPage.sub": "Manage your Deblock profile, email and password.",
+    "accountPage.home": "Home",
+    "accountPage.loading": "Loading your account…",
+    "accountPage.back": "Back to the site",
+    "accountPage.profile": "Profile",
+    "accountPage.profileHint": "Your display name and avatar show up across Deblock sites.",
+    "accountPage.avatar": "Avatar (URL)",
+    "accountPage.save": "Save",
+    "accountPage.emailTitle": "Email",
+    "accountPage.emailHint": "A confirmation email goes to the new address.",
+    "accountPage.newEmail": "New email",
+    "accountPage.passwordTitle": "Password",
+    "accountPage.passwordHint": "6 characters minimum.",
+    "accountPage.newPassword": "New password",
   },
 };
 

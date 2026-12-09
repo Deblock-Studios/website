@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <script>
+    /* Apply the saved theme before first paint to avoid a flash */
+    (function () {
+      try {
+        var root = document.documentElement;
+        var ui = localStorage.getItem('ds-ui') === 'classic' ? 'classic' : 'material';
+        var mode = localStorage.getItem('ds-mode');
+        if (mode !== 'dark' && mode !== 'light') {
+          mode = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        root.setAttribute('data-ui', ui);
+        root.setAttribute('data-mode', mode);
+      } catch (e) {
+        document.documentElement.setAttribute('data-ui', 'material');
+        document.documentElement.setAttribute('data-mode', 'light');
+      }
+    })();
+  </script>
+  <meta name="description" data-i18n="accountPage.sub" content="Gère ton profil, ton email et ton mot de passe Deblock." />
+  <title data-i18n-title="accountPage.metaTitle">Mon compte — Deblock Studios</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="icon" href="/favicon.ico" type="image/x-icon" />
+  <link rel="stylesheet" href="../css/main.css" />
+  <link rel="stylesheet" href="../css/material.css" />
+  <link rel="stylesheet" href="../css/account.css" />
+</head>
+<body class="acct-body">
+
+  <div class="noise" aria-hidden="true"></div>
+
+  <!-- NAVBAR -->
+  <nav class="nav" id="nav">
+    <a href="../index.html" class="nav-logo">
+      <img class="brand-logo" src="../images/logo-deblock.svg" alt="Deblock Studios" />
+    </a>
+
+    <ul class="nav-links">
+      <li><a href="../index.html" data-i18n="accountPage.home">Accueil</a></li>
+      <li><a href="../index.html#projects" data-i18n="nav.projects">Projets</a></li>
+      <li class="theme-switcher" data-theme-group role="group" aria-label="Thème du site">
+        <button type="button" class="theme-opt" data-ui-choice="material" aria-pressed="true"><span data-i18n="theme.material">Material</span></button>
+        <button type="button" class="theme-opt" data-ui-choice="classic" aria-pressed="false"><span data-i18n="theme.classic">Classique</span></button>
+      </li>
+      <li class="mode-switch">
+        <button type="button" class="mode-btn" data-mode-toggle aria-pressed="false" aria-label="Activer le mode sombre">
+          <svg class="ic-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-.5 0-1-.1-1.4A5.5 5.5 0 0 1 13.4 3.1 9 9 0 0 0 12 3z"/></svg>
+          <svg class="ic-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.4v2.3M12 19.3v2.3M2.4 12h2.3M19.3 12h2.3M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"/></svg>
+        </button>
+      </li>
+      <li class="lang-switcher">
+        <button class="lang-btn active" data-lang="fr">FR</button>
+        <button class="lang-btn" data-lang="en">EN</button>
+      </li>
+    </ul>
+
+    <button class="nav-burger" id="nav-burger" aria-label="Menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- DRAWER -->
+  <div class="drawer" id="drawer">
+    <a href="../index.html" data-i18n="accountPage.home">Accueil</a>
+    <a href="../index.html#projects" data-i18n="nav.projects">Projets</a>
+    <div class="nav-controls">
+      <div class="theme-switcher" data-theme-group role="group" aria-label="Thème du site">
+        <button type="button" class="theme-opt" data-ui-choice="material" aria-pressed="true"><span data-i18n="theme.material">Material</span></button>
+        <button type="button" class="theme-opt" data-ui-choice="classic" aria-pressed="false"><span data-i18n="theme.classic">Classique</span></button>
+      </div>
+      <button type="button" class="mode-btn" data-mode-toggle aria-pressed="false" aria-label="Activer le mode sombre">
+        <svg class="ic-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-.5 0-1-.1-1.4A5.5 5.5 0 0 1 13.4 3.1 9 9 0 0 0 12 3z"/></svg>
+        <svg class="ic-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.4v2.3M12 19.3v2.3M2.4 12h2.3M19.3 12h2.3M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"/></svg>
+      </button>
+    </div>
+    <div class="lang-switcher">
+      <button class="lang-btn active" data-lang="fr">FR</button>
+      <button class="lang-btn" data-lang="en">EN</button>
+    </div>
+  </div>
+
+  <main class="acct-page">
+    <header class="acct-page-head">
+      <span class="eyebrow" data-i18n="accountPage.eyebrow">Espace personnel</span>
+      <h1 data-i18n="accountPage.title">Mon compte</h1>
+      <p data-i18n="accountPage.sub">Gère ton profil, ton email et ton mot de passe Deblock.</p>
+    </header>
+
+    <p class="acct-loading" data-page-panel="loading" role="status" data-i18n="accountPage.loading">Chargement du compte…</p>
+
+    <!-- LOGGED OUT -->
+    <section class="acct-block" data-page-panel="out" hidden>
+      <div class="acct-tabs" role="tablist">
+        <button type="button" class="acct-tab is-on" data-acct-mode="login" role="tab" aria-selected="true" data-i18n="account.signinCta">Se connecter</button>
+        <button type="button" class="acct-tab" data-acct-mode="signup" role="tab" aria-selected="false" data-i18n="account.create">Créer un compte</button>
+      </div>
+
+      <form class="acct-form" id="page-login" novalidate>
+        <label class="acct-field">
+          <span data-i18n="account.email">Email</span>
+          <input type="email" name="email" autocomplete="email" inputmode="email" placeholder="toi@exemple.com" required />
+        </label>
+        <label class="acct-field">
+          <span data-i18n="account.password">Mot de passe</span>
+          <input type="password" name="password" autocomplete="current-password" placeholder="••••••••" required />
+        </label>
+        <p class="acct-msg acct-error" data-msg="err" role="alert" hidden></p>
+        <button type="submit" class="acct-submit" data-i18n="account.signin">Se connecter</button>
+      </form>
+
+      <form class="acct-form" id="page-signup" novalidate hidden>
+        <label class="acct-field">
+          <span data-i18n="account.pseudo">Pseudo</span>
+          <input type="text" name="pseudo" autocomplete="nickname" maxlength="32" placeholder="Ton pseudo" />
+        </label>
+        <label class="acct-field">
+          <span data-i18n="account.email">Email</span>
+          <input type="email" name="email" autocomplete="email" inputmode="email" placeholder="toi@exemple.com" required />
+        </label>
+        <label class="acct-field">
+          <span data-i18n="account.password">Mot de passe</span>
+          <input type="password" name="password" autocomplete="new-password" placeholder="••••••••" required />
+        </label>
+        <p class="acct-msg acct-error" data-msg="err" role="alert" hidden></p>
+        <p class="acct-msg acct-ok" data-msg="ok" role="status" hidden></p>
+        <button type="submit" class="acct-submit" data-i18n="account.createCta">Créer mon compte</button>
+      </form>
+    </section>
+
+    <!-- LOGGED IN -->
+    <div data-page-panel="in" hidden>
+
+      <section class="acct-block acct-id-block">
+        <div class="acct-id">
+          <span class="acct-avatar acct-avatar-lg" data-page-avatar aria-hidden="true"></span>
+          <div class="acct-id-text">
+            <strong data-page-name>—</strong>
+            <span data-page-email>—</span>
+          </div>
+        </div>
+        <div class="acct-row">
+          <a class="acct-ghost" href="../index.html" data-i18n="accountPage.back">Retour au site</a>
+          <button type="button" class="acct-ghost" data-page-logout data-i18n="account.logout">Se déconnecter</button>
+        </div>
+      </section>
+
+      <section class="acct-block">
+        <h2 data-i18n="accountPage.profile">Profil</h2>
+        <p class="acct-hint" data-i18n="accountPage.profileHint">Le pseudo et l'avatar s'affichent sur les sites Deblock.</p>
+        <form class="acct-form" id="page-profile" novalidate>
+          <label class="acct-field">
+            <span data-i18n="account.pseudo">Pseudo</span>
+            <input type="text" name="pseudo" autocomplete="nickname" maxlength="32" placeholder="Ton pseudo" />
+          </label>
+          <label class="acct-field">
+            <span data-i18n="accountPage.avatar">Avatar (URL)</span>
+            <input type="url" name="avatar" inputmode="url" placeholder="https://exemple.com/avatar.png" />
+          </label>
+          <p class="acct-msg acct-error" data-msg="err" role="alert" hidden></p>
+          <p class="acct-msg acct-ok" data-msg="ok" role="status" hidden></p>
+          <button type="submit" class="acct-submit" data-i18n="accountPage.save">Enregistrer</button>
+        </form>
+      </section>
+
+      <section class="acct-block">
+        <h2 data-i18n="accountPage.emailTitle">Email</h2>
+        <p class="acct-hint" data-i18n="accountPage.emailHint">Un email de confirmation part à la nouvelle adresse.</p>
+        <form class="acct-form" id="page-email" novalidate>
+          <label class="acct-field">
+            <span data-i18n="accountPage.newEmail">Nouvel email</span>
+            <input type="email" name="email" autocomplete="email" inputmode="email" placeholder="toi@exemple.com" required />
+          </label>
+          <p class="acct-msg acct-error" data-msg="err" role="alert" hidden></p>
+          <p class="acct-msg acct-ok" data-msg="ok" role="status" hidden></p>
+          <button type="submit" class="acct-submit" data-i18n="accountPage.save">Enregistrer</button>
+        </form>
+      </section>
+
+      <section class="acct-block">
+        <h2 data-i18n="accountPage.passwordTitle">Mot de passe</h2>
+        <p class="acct-hint" data-i18n="accountPage.passwordHint">6 caractères minimum.</p>
+        <form class="acct-form" id="page-password" novalidate>
+          <label class="acct-field">
+            <span data-i18n="accountPage.newPassword">Nouveau mot de passe</span>
+            <input type="password" name="password" autocomplete="new-password" placeholder="••••••••" required />
+          </label>
+          <p class="acct-msg acct-error" data-msg="err" role="alert" hidden></p>
+          <p class="acct-msg acct-ok" data-msg="ok" role="status" hidden></p>
+          <button type="submit" class="acct-submit" data-i18n="accountPage.save">Enregistrer</button>
+        </form>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="acct-foot">
+    <span data-i18n="footer.copy">© 2026 Thefire &amp; Lucas76 — Tous droits réservés</span>
+    <span data-i18n="footer.made">Fait avec passion, sans publicité</span>
+  </footer>
+
+  <script src="../js/i18n.js"></script>
+  <script src="../js/main.js"></script>
+  <script src="../js/theme.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/deblock-auth.js"></script>
+  <script src="../js/account-page.js"></script>
+  <script>i18n.init();</script>
+</body>
+</html>

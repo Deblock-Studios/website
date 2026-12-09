@@ -1,0 +1,361 @@
+/* ═══════════════════════════════════════════════════════════
+   DEBLOCK STUDIOS — account-page.js
+   Page /account : connexion, profil, email, mot de passe.
+   Auth partagée via js/deblock-auth.js (Supabase).
+   ═══════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+
+  var LABELS = {
+    fr: {
+      needFields: 'Remplis l\u2019email et le mot de passe.',
+      shortPass: 'Le mot de passe doit faire au moins 6 caractères.',
+      needEmail: 'Indique une adresse email valide.',
+      needName: 'Indique un pseudo.',
+      unavailable: 'Le service de compte ne répond pas. Réessaie dans un instant.',
+      badCredentials: 'Email ou mot de passe incorrect.',
+      unconfirmed: 'Confirme ton email avant de te connecter.',
+      exists: 'Un compte existe déjà avec cet email.',
+      weak: 'Ce mot de passe est trop faible.',
+      rate: 'Trop de tentatives. Réessaie dans un instant.',
+      network: 'Connexion impossible. Vérifie ton réseau.',
+      banned: 'Ce compte est banni.',
+      created: 'Compte créé. Vérifie ton email pour le confirmer.',
+      profileSaved: 'Profil mis à jour.',
+      emailSaved: 'Un email de confirmation est parti à la nouvelle adresse.',
+      passwordSaved: 'Mot de passe mis à jour.',
+      generic: 'Une erreur est survenue. Réessaie.',
+    },
+    en: {
+      needFields: 'Fill in your email and password.',
+      shortPass: 'The password needs at least 6 characters.',
+      needEmail: 'Enter a valid email address.',
+      needName: 'Enter a display name.',
+      unavailable: 'The account service is not responding. Try again in a moment.',
+      badCredentials: 'Wrong email or password.',
+      unconfirmed: 'Confirm your email before signing in.',
+      exists: 'An account already exists with this email.',
+      weak: 'That password is too weak.',
+      rate: 'Too many attempts. Try again in a moment.',
+      network: 'Cannot connect. Check your network.',
+      banned: 'This account is banned.',
+      created: 'Account created. Check your email to confirm it.',
+      profileSaved: 'Profile updated.',
+      emailSaved: 'A confirmation email was sent to the new address.',
+      passwordSaved: 'Password updated.',
+      generic: 'Something went wrong. Try again.',
+    },
+  };
+
+  function lang() {
+    /* i18n is a global binding (const), not a window property */
+    try { return i18n.currentLang === 'en' ? 'en' : 'fr'; } catch (e) { return 'fr'; }
+  }
+  function t(key) {
+    var dict = LABELS[lang()];
+    return dict[key] || LABELS.fr[key] || '';
+  }
+  function auth() { return window.Deblock || null; }
+  function currentUser() {
+    var d = auth();
+    return d && typeof d.getUser === 'function' ? d.getUser() : null;
+  }
+
+  var panels = document.querySelectorAll('[data-page-panel]');
+  var loginForm = document.getElementById('page-login');
+  var signupForm = document.getElementById('page-signup');
+  var profileForm = document.getElementById('page-profile');
+  var emailForm = document.getElementById('page-email');
+  var passForm = document.getElementById('page-password');
+
+  function showPanel(kind) {
+    panels.forEach(function (panel) {
+      panel.hidden = panel.getAttribute('data-page-panel') !== kind;
+    });
+  }
+
+  function clearMessages(form) {
+    if (!form) return;
+    form.querySelectorAll('[data-msg]').forEach(function (el) {
+      el.hidden = true;
+      el.textContent = '';
+    });
+  }
+
+  function showMessage(form, kind, text) {
+    if (!form) return;
+    var el = form.querySelector('[data-msg="' + kind + '"]');
+    if (!el) return;
+    el.textContent = text;
+    el.hidden = false;
+  }
+
+  function setBusy(form, busy) {
+    var btn = form.querySelector('button[type="submit"]');
+    if (btn) btn.disabled = busy;
+    form.setAttribute('aria-busy', busy ? 'true' : 'false');
+  }
+
+  function errorText(err) {
+    var code = (err && err.code) || '';
+    var msg = String((err && err.message) || '');
+    if (code === 'banned') return t('banned');
+    if (/invalid login credentials|invalid_credentials/i.test(msg)) return t('badCredentials');
+    if (/email not confirmed|not confirmed/i.test(msg)) return t('unconfirmed');
+    if (/already registered|user_already_exists/i.test(msg)) return t('exists');
+    if (/password/i.test(msg) && /least|weak|characters/i.test(msg)) return t('weak');
+    if (/rate limit|too many|over_email_send_rate/i.test(msg)) return t('rate');
+    if (/fetch|network|failed to fetch/i.test(msg)) return t('network');
+    return t('generic');
+  }
+
+  /* ── Painting ──────────────────────────────────────── */
+  function paintAvatar(user) {
+    var el = document.querySelector('[data-page-avatar]');
+    if (!el) return;
+    var d = auth();
+    var name = (d && d.getDisplayName && d.getDisplayName()) || (user && user.email) || '';
+    var url = (user && d && d.getAvatarUrl && d.getAvatarUrl()) || '';
+    var initial = (name || '?').trim().charAt(0).toUpperCase() || '?';
+
+    el.textContent = '';
+    if (!user) return;
+    if (url) {
+      var img = document.createElement('img');
+      img.alt = '';
+      img.src = url;
+      img.addEventListener('error', function () { el.textContent = initial; });
+      el.appendChild(img);
+    } else {
+      el.textContent = initial;
+    }
+  }
+
+  function paint() {
+    var d = auth();
+    var user = currentUser();
+
+    if (!user) {
+      showPanel('out');
+      paintAvatar(null);
+      return;
+    }
+
+    showPanel('in');
+    paintAvatar(user);
+
+    var name = (d && d.getDisplayName && d.getDisplayName()) || user.email || '';
+    var nameEl = document.querySelector('[data-page-name]');
+    var mailEl = document.querySelector('[data-page-email]');
+    if (nameEl) nameEl.textContent = name || '—';
+    if (mailEl) mailEl.textContent = user.email || '—';
+
+    var meta = user.user_metadata || {};
+    if (profileForm) {
+      var pseudoInput = profileForm.querySelector('input[name="pseudo"]');
+      var avatarInput = profileForm.querySelector('input[name="avatar"]');
+      if (pseudoInput && !pseudoInput.dataset.touched) {
+        pseudoInput.value = meta.display_name || meta.username || '';
+      }
+      if (avatarInput && !avatarInput.dataset.touched) {
+        avatarInput.value = meta.avatar_url || '';
+      }
+    }
+    if (emailForm) {
+      var mailInput = emailForm.querySelector('input[name="email"]');
+      if (mailInput) mailInput.value = user.email || '';
+    }
+  }
+
+  /* ── Tabs ──────────────────────────────────────────── */
+  document.querySelectorAll('[data-acct-mode]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var mode = btn.getAttribute('data-acct-mode');
+      if (loginForm) loginForm.hidden = mode !== 'login';
+      if (signupForm) signupForm.hidden = mode !== 'signup';
+      document.querySelectorAll('[data-acct-mode]').forEach(function (other) {
+        var on = other === btn;
+        other.classList.toggle('is-on', on);
+        other.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      clearMessages(loginForm);
+      clearMessages(signupForm);
+      var target = (mode === 'signup' ? signupForm : loginForm);
+      var first = target && target.querySelector('input');
+      if (first) first.focus();
+    });
+  });
+
+  /* ── Login / signup ────────────────────────────────── */
+  function onLogin(e) {
+    e.preventDefault();
+    if (!loginForm) return;
+    clearMessages(loginForm);
+
+    var data = new FormData(loginForm);
+    var email = String(data.get('email') || '').trim();
+    var password = String(data.get('password') || '');
+    if (!email || !password) return showMessage(loginForm, 'err', t('needFields'));
+
+    var d = auth();
+    if (!d || typeof d.login !== 'function') return showMessage(loginForm, 'err', t('unavailable'));
+
+    setBusy(loginForm, true);
+    Promise.resolve(d.ready ? d.ready() : null)
+      .then(function () { return d.login(email, password); })
+      .then(function () {
+        loginForm.reset();
+        paint();
+      })
+      .catch(function (err) { showMessage(loginForm, 'err', errorText(err)); })
+      .then(function () { setBusy(loginForm, false); });
+  }
+
+  function onSignup(e) {
+    e.preventDefault();
+    if (!signupForm) return;
+    clearMessages(signupForm);
+
+    var data = new FormData(signupForm);
+    var email = String(data.get('email') || '').trim();
+    var password = String(data.get('password') || '');
+    var pseudo = String(data.get('pseudo') || '').trim();
+    if (!email || !password) return showMessage(signupForm, 'err', t('needFields'));
+    if (password.length < 6) return showMessage(signupForm, 'err', t('shortPass'));
+
+    var d = auth();
+    if (!d || typeof d.signUp !== 'function') return showMessage(signupForm, 'err', t('unavailable'));
+
+    setBusy(signupForm, true);
+    Promise.resolve(d.ready ? d.ready() : null)
+      .then(function () {
+        return d.signUp(email, password, pseudo || email.split('@')[0], window.location.origin + '/account');
+      })
+      .then(function (res) {
+        if (res && res.session) {
+          signupForm.reset();
+          paint();
+        } else {
+          showMessage(signupForm, 'ok', t('created'));
+        }
+      })
+      .catch(function (err) { showMessage(signupForm, 'err', errorText(err)); })
+      .then(function () { setBusy(signupForm, false); });
+  }
+
+  /* ── Profile ───────────────────────────────────────── */
+  function onProfile(e) {
+    e.preventDefault();
+    if (!profileForm) return;
+    clearMessages(profileForm);
+
+    var data = new FormData(profileForm);
+    var pseudo = String(data.get('pseudo') || '').trim();
+    var avatar = String(data.get('avatar') || '').trim();
+    if (!pseudo) return showMessage(profileForm, 'err', t('needName'));
+
+    var d = auth();
+    if (!d || typeof d.updateProfile !== 'function') return showMessage(profileForm, 'err', t('unavailable'));
+
+    setBusy(profileForm, true);
+    d.updateProfile({ display_name: pseudo, avatar_url: avatar })
+      .then(function () {
+        showMessage(profileForm, 'ok', t('profileSaved'));
+        paint();
+      })
+      .catch(function (err) { showMessage(profileForm, 'err', errorText(err)); })
+      .then(function () { setBusy(profileForm, false); });
+  }
+
+  /* ── Email ─────────────────────────────────────────── */
+  function onEmail(e) {
+    e.preventDefault();
+    if (!emailForm) return;
+    clearMessages(emailForm);
+
+    var data = new FormData(emailForm);
+    var email = String(data.get('email') || '').trim();
+    if (!email || email.indexOf('@') < 1) return showMessage(emailForm, 'err', t('needEmail'));
+
+    var d = auth();
+    if (!d || typeof d.updateEmail !== 'function') return showMessage(emailForm, 'err', t('unavailable'));
+
+    setBusy(emailForm, true);
+    d.updateEmail(email)
+      .then(function () { showMessage(emailForm, 'ok', t('emailSaved')); })
+      .catch(function (err) { showMessage(emailForm, 'err', errorText(err)); })
+      .then(function () { setBusy(emailForm, false); });
+  }
+
+  /* ── Password ──────────────────────────────────────── */
+  function onPassword(e) {
+    e.preventDefault();
+    if (!passForm) return;
+    clearMessages(passForm);
+
+    var data = new FormData(passForm);
+    var password = String(data.get('password') || '');
+    if (password.length < 6) return showMessage(passForm, 'err', t('shortPass'));
+
+    var d = auth();
+    if (!d || typeof d.updatePassword !== 'function') return showMessage(passForm, 'err', t('unavailable'));
+
+    setBusy(passForm, true);
+    d.updatePassword(password)
+      .then(function () {
+        passForm.reset();
+        showMessage(passForm, 'ok', t('passwordSaved'));
+      })
+      .catch(function (err) { showMessage(passForm, 'err', errorText(err)); })
+      .then(function () { setBusy(passForm, false); });
+  }
+
+  /* ── Logout ────────────────────────────────────────── */
+  document.querySelectorAll('[data-page-logout]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var d = auth();
+      btn.disabled = true;
+      Promise.resolve(d && d.logout ? d.logout() : null)
+        .then(function () { paint(); })
+        .catch(function () { paint(); })
+        .then(function () { btn.disabled = false; });
+    });
+  });
+
+  /* Fields the user typed in must not be overwritten by a repaint */
+  document.querySelectorAll('.acct-form input').forEach(function (input) {
+    input.addEventListener('input', function () { input.dataset.touched = '1'; });
+  });
+
+  /* ── Boot ──────────────────────────────────────────── */
+  function boot() {
+    if (loginForm) loginForm.addEventListener('submit', onLogin);
+    if (signupForm) signupForm.addEventListener('submit', onSignup);
+    if (profileForm) profileForm.addEventListener('submit', onProfile);
+    if (emailForm) emailForm.addEventListener('submit', onEmail);
+    if (passForm) passForm.addEventListener('submit', onPassword);
+
+    var d = auth();
+    if (d && typeof d.ready === 'function') {
+      showPanel('loading');
+      d.ready().then(function () {
+        paint();
+        if (typeof d.onAuthStateChanged === 'function') {
+          d.onAuthStateChanged(function () { paint(); });
+        }
+      }, function () { paint(); });
+    } else {
+      paint();
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+
+  /* Re-paint the dynamic names after a language switch */
+  var previousLangChange = window.onLangChange;
+  window.onLangChange = function () {
+    if (typeof previousLangChange === 'function') previousLangChange();
+    paint();
+  };
+})();

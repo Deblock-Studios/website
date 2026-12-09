@@ -21,6 +21,12 @@
       network: 'Connexion impossible. Vérifie ton réseau.',
       banned: 'Ce compte est banni.',
       created: 'Compte créé. Vérifie ton email pour le confirmer.',
+      photoPick: 'Changer la photo de profil',
+      photoType: 'Choisis une image JPG, PNG ou WebP.',
+      photoTooBig: 'Cette image est trop lourde (12 Mo maximum).',
+      photoSending: 'Envoi de la photo…',
+      photoSaved: 'Photo de profil mise à jour.',
+      photoFailed: 'Impossible d\'envoyer la photo. Réessaie ou choisis une autre image.',
       profileSaved: 'Profil mis à jour.',
       emailSaved: 'Un email de confirmation est parti à la nouvelle adresse.',
       passwordSaved: 'Mot de passe mis à jour.',
@@ -40,6 +46,12 @@
       network: 'Cannot connect. Check your network.',
       banned: 'This account is banned.',
       created: 'Account created. Check your email to confirm it.',
+      photoPick: 'Change profile picture',
+      photoType: 'Pick a JPG, PNG or WebP image.',
+      photoTooBig: 'That image is too large (12 MB maximum).',
+      photoSending: 'Uploading the picture…',
+      photoSaved: 'Profile picture updated.',
+      photoFailed: 'Could not upload the picture. Try again or pick another image.',
       profileSaved: 'Profile updated.',
       emailSaved: 'A confirmation email was sent to the new address.',
       passwordSaved: 'Password updated.',
@@ -67,6 +79,8 @@
   var profileForm = document.getElementById('page-profile');
   var emailForm = document.getElementById('page-email');
   var passForm = document.getElementById('page-password');
+  var pickBtn = document.querySelector('[data-avatar-pick]');
+  var avatarInput = document.querySelector('[data-avatar-input]');
 
   function showPanel(kind) {
     panels.forEach(function (panel) {
@@ -153,13 +167,14 @@
     var meta = user.user_metadata || {};
     if (profileForm) {
       var pseudoInput = profileForm.querySelector('input[name="pseudo"]');
-      var avatarInput = profileForm.querySelector('input[name="avatar"]');
       if (pseudoInput && !pseudoInput.dataset.touched) {
         pseudoInput.value = meta.display_name || meta.username || '';
       }
-      if (avatarInput && !avatarInput.dataset.touched) {
-        avatarInput.value = meta.avatar_url || '';
-      }
+    }
+
+    if (pickBtn) {
+      pickBtn.setAttribute('aria-label', t('photoPick'));
+      pickBtn.title = t('photoPick');
     }
     if (emailForm) {
       var mailInput = emailForm.querySelector('input[name="email"]');
@@ -326,6 +341,124 @@
   document.querySelectorAll('.acct-form input').forEach(function (input) {
     input.addEventListener('input', function () { input.dataset.touched = '1'; });
   });
+
+  /* ── Profile picture ──────────────────────────────── */
+  function clearPhotoMessages() {
+    document.querySelectorAll('[data-photo-msg]').forEach(function (el) {
+      el.hidden = true;
+      el.textContent = '';
+    });
+  }
+
+  function photoMessage(kind, text) {
+    var el = document.querySelector('[data-photo-msg="' + kind + '"]');
+    if (!el) return;
+    el.textContent = text;
+    el.hidden = false;
+  }
+
+  /* Shrink the picture before the upload: 512px JPEG, a few dozen KB */
+  function shrinkImage(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        var w = img.naturalWidth;
+        var h = img.naturalHeight;
+        if (!w || !h) {
+          URL.revokeObjectURL(url);
+          reject(new Error('empty image'));
+          return;
+        }
+        var scale = Math.min(1, 512 / Math.max(w, h));
+        var canvas = document.createElement('canvas');
+        canvas.width = Math.round(w * scale);
+        canvas.height = Math.round(h * scale);
+        var ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(url);
+        canvas.toBlob(function (blob) {
+          if (blob) resolve(blob);
+          else reject(new Error('encode failed'));
+        }, 'image/jpeg', 0.86);
+      };
+      img.onerror = function () {
+        URL.revokeObjectURL(url);
+        reject(new Error('decode failed'));
+      };
+      img.src = url;
+    });
+  }
+
+  function uploadAvatar(file) {
+    var d = auth();
+    var user = currentUser();
+    if (!d || !user) return;
+    if (!/^image\//.test(file.type)) {
+      clearPhotoMessages();
+      return photoMessage('err', t('photoType'));
+    }
+    if (file.size > 12 * 1024 * 1024) {
+      clearPhotoMessages();
+      return photoMessage('err', t('photoTooBig'));
+    }
+
+    var token = d.getAccessToken ? d.getAccessToken() : null;
+    var supabaseUrl = d.getSupabaseUrl();
+    var anonKey = d.getAnonKey();
+    var path = user.id + '/' + Date.now() + '.jpg';
+
+    clearPhotoMessages();
+    photoMessage('ok', t('photoSending'));
+    document.body.classList.add('acct-photo-busy');
+    if (pickBtn) pickBtn.disabled = true;
+
+    shrinkImage(file)
+      .then(function (blob) {
+        return fetch(supabaseUrl + '/storage/v1/object/avatars/' + path, {
+          method: 'POST',
+          headers: {
+            apikey: anonKey,
+            Authorization: 'Bearer ' + (token || anonKey),
+            'Content-Type': 'image/jpeg',
+            'x-upsert': 'true',
+          },
+          body: blob,
+        }).then(function (res) {
+          if (res.ok) return supabaseUrl + '/storage/v1/object/public/avatars/' + path;
+          return res.text().then(function (txt) {
+            var err = new Error('upload ' + res.status + ' ' + txt.slice(0, 120));
+            err.code = 'upload';
+            throw err;
+          });
+        });
+      })
+      .then(function (publicUrl) {
+        return d.updateProfile({ avatar_url: publicUrl });
+      })
+      .then(function () {
+        paint();
+        clearPhotoMessages();
+        photoMessage('ok', t('photoSaved'));
+      })
+      .catch(function (err) {
+        clearPhotoMessages();
+        photoMessage('err', err && err.code === 'upload' ? t('photoFailed') : t('generic'));
+      })
+      .then(function () {
+        document.body.classList.remove('acct-photo-busy');
+        if (pickBtn) pickBtn.disabled = false;
+      });
+  }
+
+  if (pickBtn && avatarInput) {
+    pickBtn.addEventListener('click', function () { avatarInput.click(); });
+    avatarInput.addEventListener('change', function () {
+      var file = avatarInput.files && avatarInput.files[0];
+      avatarInput.value = '';
+      if (file) uploadAvatar(file);
+    });
+  }
 
   /* ── Boot ──────────────────────────────────────────── */
   function boot() {

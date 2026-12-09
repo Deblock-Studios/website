@@ -141,12 +141,20 @@
 
       <section class="acct-block acct-id-block">
         <div class="acct-id">
-          <span class="acct-avatar acct-avatar-lg" data-page-avatar aria-hidden="true"></span>
+          <div class="acct-avatar-wrap">
+            <span class="acct-avatar acct-avatar-lg" data-page-avatar aria-hidden="true"></span>
+            <button type="button" class="acct-pencil" data-avatar-pick aria-label="Changer la photo de profil" title="Changer la photo de profil">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="M13.5 6.5l4 4"/></svg>
+            </button>
+            <input type="file" accept="image/*" data-avatar-input hidden />
+          </div>
           <div class="acct-id-text">
             <strong data-page-name>—</strong>
             <span data-page-email>—</span>
           </div>
         </div>
+        <p class="acct-msg acct-error" data-photo-msg="err" role="alert" hidden></p>
+        <p class="acct-msg acct-ok" data-photo-msg="ok" role="status" hidden></p>
         <div class="acct-row">
           <a class="acct-ghost" href="../index.html" data-i18n="accountPage.back">Retour au site</a>
           <button type="button" class="acct-ghost" data-page-logout data-i18n="account.logout">Se déconnecter</button>
@@ -160,10 +168,6 @@
           <label class="acct-field">
             <span data-i18n="account.pseudo">Pseudo</span>
             <input type="text" name="pseudo" autocomplete="nickname" maxlength="32" placeholder="Ton pseudo" />
-          </label>
-          <label class="acct-field">
-            <span data-i18n="accountPage.avatar">Avatar (URL)</span>
-            <input type="url" name="avatar" inputmode="url" placeholder="https://exemple.com/avatar.png" />
           </label>
           <p class="acct-msg acct-error" data-msg="err" role="alert" hidden></p>
           <p class="acct-msg acct-ok" data-msg="ok" role="status" hidden></p>

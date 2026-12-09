@@ -36,6 +36,9 @@
       discordUnlinked: 'Discord délié du compte.',
       discordUnlinkFailed: 'Impossible de délier Discord.',
       discordUnlinkConfirm: 'Délier ton compte Discord ?',
+      discordManualLinking: 'Le lien manuel est désactivé. Dans Supabase : Authentication → Settings → active « Allow manual linking » (Link accounts).',
+      discordAlreadyLinked: 'Ce compte Discord est déjà lié à un autre compte Deblock.',
+      discordNeedLogin: 'Ta session a expiré. Reconnecte-toi puis réessaie.',
       generic: 'Une erreur est survenue. Réessaie.',
     },
     en: {
@@ -67,6 +70,9 @@
       discordUnlinked: 'Discord unlinked from the account.',
       discordUnlinkFailed: 'Could not unlink Discord.',
       discordUnlinkConfirm: 'Unlink your Discord account?',
+      discordManualLinking: 'Manual linking is off. In Supabase: Authentication → Settings → turn on "Allow manual linking".',
+      discordAlreadyLinked: 'This Discord account is already linked to another Deblock account.',
+      discordNeedLogin: 'Your session expired. Sign in again and retry.',
       generic: 'Something went wrong. Try again.',
     },
   };
@@ -211,7 +217,10 @@
       el.hidden = true;
       el.textContent = '';
     });
-    if (!text) return;
+    if (!text) {
+      discordDetail('');
+      return;
+    }
     var el = document.querySelector('[data-discord-msg="' + kind + '"]');
     if (el) {
       el.textContent = text;
@@ -221,9 +230,22 @@
 
   function discordErrorText(err) {
     var msg = String((err && err.message) || '');
-    if (/link-unsupported|auth-unavailable|not enabled|provider/i.test(msg)) return t('discordNotEnabled');
-    if (/access_denied|denied|cancel/i.test(msg)) return t('discordCanceled');
+    var code = String((err && err.code) || '');
+    var all = code + ' ' + msg;
+    if (/manual[ _]linking/i.test(all)) return t('discordManualLinking');
+    if (/identity_already_exists|already linked|already exists/i.test(all)) return t('discordAlreadyLinked');
+    if (/identity_not_found|not found/i.test(code)) return t('discordFailed');
+    if (/access_denied|denied|cancel/i.test(all)) return t('discordCanceled');
+    if (/link-unsupported|auth-unavailable|unsupported provider|provider is not enabled/i.test(all)) return t('discordNotEnabled');
+    if (/session|jwt|not authenticated|auth session missing/i.test(all)) return t('discordNeedLogin');
     return t('discordFailed');
+  }
+
+  function discordDetail(text) {
+    var el = document.querySelector('[data-discord-detail]');
+    if (!el) return;
+    el.textContent = text || '';
+    el.hidden = !text;
   }
 
   function paintDiscord() {
@@ -614,7 +636,10 @@
         discordMessage('', '');
         discordLinkBtn.disabled = true;
         api.link()
-          .catch(function (err) { discordMessage('err', discordErrorText(err)); })
+          .catch(function (err) {
+            discordMessage('err', discordErrorText(err));
+            discordDetail(err && (err.message || String(err)));
+          })
           .then(function () { discordLinkBtn.disabled = false; });
       });
     }
@@ -634,7 +659,10 @@
             paint();
             setTimeout(paint, 900);
           })
-          .catch(function () { discordMessage('err', t('discordUnlinkFailed')); })
+          .catch(function (err) {
+            discordMessage('err', t('discordUnlinkFailed'));
+            discordDetail(err && (err.message || String(err)));
+          })
           .then(function () { discordUnlinkBtn.disabled = false; });
       });
     }
@@ -647,6 +675,7 @@
     var urlError = readUrlError();
     if (urlError) {
       discordMessage('err', /denied|cancel/i.test(urlError) ? t('discordCanceled') : discordErrorText(new Error(urlError)));
+      discordDetail(urlError);
     }
 
     var d = auth();

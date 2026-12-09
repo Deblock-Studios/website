@@ -755,3 +755,12 @@ html[data-ui="material"] .acct-activity-link:hover { background: var(--m-s3); }
 .acct-discord-linked[hidden],
 .acct-discord-badge[hidden],
 .acct-activity[hidden] { display: none !important; }
+
+.acct-error-detail {
+  margin: 6px 0 0;
+  font-size: .74rem;
+  line-height: 1.45;
+  color: var(--acct-muted);
+  word-break: break-word;
+}
+.acct-error-detail[hidden] { display: none !important; }

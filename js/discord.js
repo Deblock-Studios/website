@@ -39,9 +39,25 @@
     return window.location.origin + '/account';
   }
 
+  /* The auth module caches its user and only refreshes it on a session
+     event. After unlink we keep the fresh user here so the page updates. */
+  var cachedUser = null;
+
+  function refreshUser() {
+    var c = client();
+    if (!c || !c.auth || typeof c.auth.getUser !== 'function') return Promise.resolve(cachedUser);
+    return c.auth
+      .getUser()
+      .then(function (res) {
+        if (!res.error && res.data && res.data.user) cachedUser = res.data.user;
+        return cachedUser;
+      })
+      .catch(function () { return cachedUser; });
+  }
+
   /* ── Identité liée ────────────────────────────────── */
   function getIdentity(user) {
-    var target = user || (window.Deblock && Deblock.getUser ? Deblock.getUser() : null);
+    var target = cachedUser || user || (window.Deblock && Deblock.getUser ? Deblock.getUser() : null);
     var list = (target && target.identities) || [];
     for (var i = 0; i < list.length; i++) {
       if (list[i] && list[i].provider === CONFIG.provider) return list[i];
@@ -86,7 +102,9 @@
     }
     return c.auth.unlinkIdentity(target).then(function (res) {
       if (res.error) throw res.error;
-      return true;
+      /* unlinkIdentity returns the updated user; keep it right away */
+      if (res.data && res.data.user) cachedUser = res.data.user;
+      return refreshUser().then(function () { return true; });
     });
   }
 
@@ -191,6 +209,8 @@
     config: CONFIG,
     isAvailable: function () { return !!client(); },
     isLinked: isLinked,
+    getUser: function () { return cachedUser; },
+    refreshUser: refreshUser,
     getIdentity: getIdentity,
     getProfile: getProfile,
     link: link,

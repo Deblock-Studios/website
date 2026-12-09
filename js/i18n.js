@@ -113,6 +113,7 @@ const TRANSLATIONS = {
     "footer.legal": "Mentions légales",
     "footer.blog": "Blog",
     "footer.github": "GitHub",
+    "footer.account": "Mon compte",
     "footer.copy": "© 2026 Thefire & Lucas76 — Tous droits réservés",
     "footer.made": "Fait avec passion, sans publicité",
 
@@ -175,6 +176,22 @@ const TRANSLATIONS = {
     "wildium.join.copy": "Copier l'adresse",
     "wildium.join.copied": "✅ Copié !",
     "wildium.join.note": "Compatible avec les dernières versions de Luanti (Minetest).",
+
+    /* ── Compte Deblock ── */
+    "account.title": "Compte Deblock",
+    "account.sub": "Un seul compte pour tous nos services.",
+    "account.email": "Email",
+    "account.password": "Mot de passe",
+    "account.pseudo": "Pseudo",
+    "account.signin": "Se connecter",
+    "account.signinCta": "Se connecter",
+    "account.create": "Créer un compte",
+    "account.createCta": "Créer mon compte",
+    "account.noaccount": "Pas encore de compte ?",
+    "account.haveaccount": "Déjà un compte ?",
+    "account.manage": "Gérer mon compte",
+    "account.logout": "Se déconnecter",
+    "account.note": "La gestion du compte se fait sur deblock-studios.vercel.app/account.",
   },
 
   en: {
@@ -286,6 +303,7 @@ const TRANSLATIONS = {
     "footer.legal": "Legal notices",
     "footer.blog": "Blog",
     "footer.github": "GitHub",
+    "footer.account": "My account",
     "footer.copy": "© 2026 Thefire & Lucas76 — All rights reserved",
     "footer.made": "Made with passion, without ads",
 
@@ -348,6 +366,22 @@ const TRANSLATIONS = {
     "wildium.join.copy": "Copy the address",
     "wildium.join.copied": "✅ Copied!",
     "wildium.join.note": "Compatible with the latest versions of Luanti (Minetest).",
+
+    /* ── Deblock account ── */
+    "account.title": "Deblock account",
+    "account.sub": "One account for all our services.",
+    "account.email": "Email",
+    "account.password": "Password",
+    "account.pseudo": "Display name",
+    "account.signin": "Sign in",
+    "account.signinCta": "Sign in",
+    "account.create": "Create an account",
+    "account.createCta": "Create my account",
+    "account.noaccount": "No account yet?",
+    "account.haveaccount": "Already have an account?",
+    "account.manage": "Manage my account",
+    "account.logout": "Sign out",
+    "account.note": "Account settings live on deblock-studios.vercel.app/account.",
   },
 };
 

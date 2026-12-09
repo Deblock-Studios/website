@@ -32,6 +32,7 @@
   <link rel="icon" href="/favicon.ico" type="image/x-icon" />
   <link rel="stylesheet" href="css/main.css" />
   <link rel="stylesheet" href="css/material.css" />
+  <link rel="stylesheet" href="css/account.css" />
 </head>
 <body>
 
@@ -62,6 +63,12 @@
         <button class="lang-btn active" data-lang="fr">FR</button>
         <button class="lang-btn" data-lang="en">EN</button>
       </li>
+      <li class="acct-slot">
+        <button type="button" class="acct-chip" data-acct-open aria-haspopup="dialog" aria-label="Compte Deblock">
+          <span class="acct-avatar" data-acct-avatar aria-hidden="true"></span>
+          <span class="acct-name" data-acct-name data-i18n="account.signin">Se connecter</span>
+        </button>
+      </li>
     </ul>
 
     <button class="nav-burger" id="nav-burger" aria-label="Menu" aria-expanded="false">
@@ -75,6 +82,10 @@
     <a href="#about" data-i18n="nav.studio">Studio</a>
     <a href="#footer" data-i18n="nav.contact">Contact</a>
     <a href="https://blog-deblock-studios.vercel.app" data-i18n="nav.blog">Blog</a>
+    <button type="button" class="acct-chip" data-acct-open aria-haspopup="dialog" aria-label="Compte Deblock">
+      <span class="acct-avatar" data-acct-avatar aria-hidden="true"></span>
+      <span class="acct-name" data-acct-name data-i18n="account.signin">Se connecter</span>
+    </button>
     <div class="nav-controls">
       <div class="theme-switcher" data-theme-group role="group" aria-label="Thème du site">
         <button type="button" class="theme-opt" data-ui-choice="material" aria-pressed="true"><span data-i18n="theme.material">Material</span></button>
@@ -139,7 +150,7 @@
   </div>
 
   <!-- STATS -->
-  <section class="section">
+  <section class="section section-stats">
     <div class="stats reveal">
       <div class="stat">
         <b data-i18n="stat.1.val">3</b>
@@ -316,6 +327,7 @@
         <h5 data-i18n="footer.col.studio">Studio</h5>
         <ul>
           <li><a href="#about" data-i18n="footer.about">À propos</a></li>
+          <li><a href="https://deblock-studios.vercel.app/account" data-i18n="footer.account">Mon compte</a></li>
           <li><a href="mailto:deblock-studios@proton.me" data-i18n="footer.contact">Contact</a></li>
           <li><a href="legal.html" data-i18n="footer.legal">Mentions légales</a></li>
           <li><a href="https://blog-deblock-studios.vercel.app" data-i18n="footer.blog">Blog</a></li>
@@ -331,9 +343,85 @@
     </div>
   </footer>
 
+  <!-- ACCOUNT DIALOG -->
+  <dialog class="acct-modal" id="acct-modal" aria-labelledby="acct-title">
+    <div class="acct-card">
+      <header class="acct-head">
+        <span class="acct-mark" aria-hidden="true">[D]</span>
+        <div class="acct-head-text">
+          <h2 id="acct-title" data-i18n="account.title">Compte Deblock</h2>
+          <p data-i18n="account.sub">Un seul compte pour tous nos services.</p>
+        </div>
+        <button type="button" class="acct-close" data-acct-close aria-label="Fermer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </header>
+
+      <div class="acct-panel" data-acct-panel="out">
+        <form class="acct-form" id="acct-login-form" novalidate>
+          <label class="acct-field">
+            <span data-i18n="account.email">Email</span>
+            <input type="email" name="email" autocomplete="email" inputmode="email" placeholder="toi@exemple.com" required />
+          </label>
+          <label class="acct-field">
+            <span data-i18n="account.password">Mot de passe</span>
+            <input type="password" name="password" autocomplete="current-password" placeholder="••••••••" required />
+          </label>
+          <p class="acct-msg acct-error" data-acct-error role="alert" hidden></p>
+          <button type="submit" class="acct-submit" data-i18n="account.signin">Se connecter</button>
+          <p class="acct-switch">
+            <span data-i18n="account.noaccount">Pas encore de compte ?</span>
+            <button type="button" class="acct-link" data-acct-mode="signup" data-i18n="account.create">Créer un compte</button>
+          </p>
+        </form>
+
+        <form class="acct-form" id="acct-signup-form" novalidate hidden>
+          <label class="acct-field">
+            <span data-i18n="account.pseudo">Pseudo</span>
+            <input type="text" name="pseudo" autocomplete="nickname" maxlength="32" placeholder="Ton pseudo" />
+          </label>
+          <label class="acct-field">
+            <span data-i18n="account.email">Email</span>
+            <input type="email" name="email" autocomplete="email" inputmode="email" placeholder="toi@exemple.com" required />
+          </label>
+          <label class="acct-field">
+            <span data-i18n="account.password">Mot de passe</span>
+            <input type="password" name="password" autocomplete="new-password" placeholder="••••••••" required />
+          </label>
+          <p class="acct-msg acct-error" data-acct-error role="alert" hidden></p>
+          <p class="acct-msg acct-ok" data-acct-ok role="status" hidden></p>
+          <button type="submit" class="acct-submit" data-i18n="account.createCta">Créer mon compte</button>
+          <p class="acct-switch">
+            <span data-i18n="account.haveaccount">Déjà un compte ?</span>
+            <button type="button" class="acct-link" data-acct-mode="login" data-i18n="account.signinCta">Se connecter</button>
+          </p>
+        </form>
+      </div>
+
+      <div class="acct-panel" data-acct-panel="in" hidden>
+        <div class="acct-id">
+          <span class="acct-avatar acct-avatar-lg" data-acct-avatar aria-hidden="true"></span>
+          <div class="acct-id-text">
+            <strong data-acct-username>—</strong>
+            <span data-acct-email>—</span>
+          </div>
+        </div>
+        <a class="acct-submit" data-acct-manage href="https://deblock-studios.vercel.app/account" target="_blank" rel="noopener">
+          <span data-i18n="account.manage">Gérer mon compte</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+        </a>
+        <button type="button" class="acct-ghost" data-acct-logout data-i18n="account.logout">Se déconnecter</button>
+        <p class="acct-note" data-i18n="account.note">La gestion du compte se fait sur deblock-studios.vercel.app/account.</p>
+      </div>
+    </div>
+  </dialog>
+
   <script src="js/i18n.js"></script>
   <script src="js/main.js"></script>
   <script src="js/theme.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/deblock-auth.js"></script>
+  <script src="js/account.js"></script>
   <script>i18n.init();</script>
 </body>
 </html>

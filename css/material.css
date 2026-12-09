@@ -553,6 +553,8 @@ html[data-ui="material"] .marquee-track {
   animation: none;
 }
 html[data-ui="material"] .marquee-group {
+  flex: 1 1 100%;
+  min-width: 0;
   flex-wrap: wrap;
   justify-content: center;
   gap: 8px;
@@ -1269,4 +1271,79 @@ html[data-ui="material"] .m-ripple {
   html[data-ui="material"] .hero { padding-top: calc(var(--nav-h) + 58px); }
   html[data-ui="material"] .hero-actions .btn { width: 100%; }
   html[data-ui="material"] .legal article { border-radius: 36px; }
+}
+
+/* ── Responsive pass: phones and small tablets ──────── */
+/* Chips wrap instead of pushing the whole page sideways */
+html[data-ui="material"] .marquee-track { width: 100%; }
+html[data-ui="material"] .marquee-track .mi { max-width: 100%; }
+
+@media (max-width: 1150px) and (min-width: 1025px) {
+  /* Keep the floating bar on one line with the account chip */
+  html[data-ui="material"] .nav { padding-left: 18px; }
+  html[data-ui="material"] .nav-links { gap: 2px; }
+  html[data-ui="material"] .nav-links a:not(.btn):not(.nav-cta) { padding: 0 10px; font-size: 14px; }
+  html[data-ui="material"] .lang-btn { padding: 7px 9px; font-size: 13px; }
+  html[data-ui="material"] .theme-opt { padding: 7px 9px; font-size: 12px; }
+  html[data-ui="material"] .mode-btn { width: 40px; height: 40px; }
+  html[data-ui="material"] .acct-chip { height: 40px; font-size: 14px; }
+}
+
+@media (max-width: 1024px) {
+  html[data-ui="material"] .nav { padding: 8px 8px 8px 16px; }
+  html[data-ui="material"] .drawer { padding: calc(var(--nav-h) + 40px) 24px 40px; }
+}
+
+@media (max-width: 760px) {
+  html[data-ui="material"] .hero-title {
+    max-width: 100%;
+    font-size: clamp(36px, 10.4vw, 58px);
+    line-height: .94;
+    overflow-wrap: break-word;
+  }
+  html[data-ui="material"] .hero { padding-bottom: 76px; }
+  html[data-ui="material"] .hero-sub { font-size: 17px; }
+  html[data-ui="material"] .scroll-hint { display: none; }
+}
+
+@media (max-width: 680px) {
+  html[data-ui="material"] .section { padding: 58px 20px; }
+  html[data-ui="material"] .section-head { margin-bottom: 28px; }
+  html[data-ui="material"] .section-head h2 { font-size: clamp(30px, 8.4vw, 44px); }
+  html[data-ui="material"] .section-head p { margin-top: 14px; font-size: 16px; }
+  html[data-ui="material"] .stats { gap: 8px; }
+  html[data-ui="material"] .stat { padding: 22px 14px; border-radius: 24px; }
+  html[data-ui="material"] .stat b { font-size: clamp(28px, 8vw, 38px); }
+  html[data-ui="material"] .stat span { font-size: 13px; }
+  html[data-ui="material"] .hero-actions { gap: 10px; margin-top: 30px; }
+  html[data-ui="material"] .cta-band { padding-bottom: 64px; }
+  html[data-ui="material"] .cta-card { padding: 44px 22px 46px; }
+  html[data-ui="material"] .cta-card h2 { font-size: clamp(26px, 7.4vw, 38px); }
+  html[data-ui="material"] .footer-grid { gap: 32px; }
+  html[data-ui="material"] .footer { padding: 54px 20px 28px; }
+  html[data-ui="material"] .footer-bottom { margin-top: 36px; }
+}
+
+@media (max-width: 400px) {
+  html[data-ui="material"] .hero-title { font-size: clamp(31px, 9.6vw, 38px); }
+  html[data-ui="material"] .hero { padding-bottom: 64px; }
+  html[data-ui="material"] .stat { padding: 18px 10px; }
+  html[data-ui="material"] .stat b { font-size: 26px; }
+  html[data-ui="material"] .stat span { font-size: 12px; }
+  html[data-ui="material"] .project-body { padding: 22px 22px 26px; }
+}
+
+@media (max-width: 680px) {
+  html[data-ui="material"] .section-stats { padding-top: 36px; padding-bottom: 0; }
+}
+
+@media (max-width: 680px) {
+  html[data-ui="material"] .section-head h2,
+  html[data-ui="material"] .about-text h2,
+  html[data-ui="material"] .cta-card h2,
+  html[data-ui="material"] .join-card h2 { text-wrap: balance; }
+}
+
+@media (max-width: 400px) {
+  html[data-ui="material"] .hero-actions .btn { height: 56px; font-size: 16px; }
 }

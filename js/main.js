@@ -29,7 +29,7 @@
   };
 
   burger.addEventListener('click', () => setOpen(!drawer.classList.contains('open')));
-  drawer.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setOpen(false)));
+  drawer.querySelectorAll('a, [data-acct-open]').forEach(a => a.addEventListener('click', () => setOpen(false)));
   window.addEventListener('keydown', e => { if (e.key === 'Escape') setOpen(false); });
 })();
 

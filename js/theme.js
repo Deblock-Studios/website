@@ -32,7 +32,8 @@
     return mq && mq.matches ? 'dark' : 'light';
   }
   function currentLang() {
-    return window.i18n && window.i18n.currentLang === 'en' ? 'en' : 'fr';
+    /* i18n is a global binding (const), not a window property */
+    try { return i18n.currentLang === 'en' ? 'en' : 'fr'; } catch (e) { return 'fr'; }
   }
 
   /* ── Controls ── */

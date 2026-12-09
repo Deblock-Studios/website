@@ -45,7 +45,7 @@ body[data-theme="wildium"] {
   --grad-soft: linear-gradient(120deg, rgba(255,61,31,.2), rgba(255,209,102,.12));
 }
 
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--nav-h) + 16px); }
 
 body {
   background: var(--bg);
@@ -322,11 +322,19 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   justify-content: center;
   align-items: center;
   gap: 8px;
+  max-height: 100dvh;
+  overflow-y: auto;
+  padding: calc(var(--nav-h) + 24px) 20px 32px;
   background: rgba(11, 7, 3, .94);
   backdrop-filter: blur(24px);
   opacity: 0;
   visibility: hidden;
   transition: opacity .35s, visibility .35s;
+}
+
+/* Long menus scroll instead of being cut on short screens */
+@supports (justify-content: safe center) {
+  .drawer { justify-content: safe center; }
 }
 .drawer.open { opacity: 1; visibility: visible; }
 
@@ -1166,9 +1174,12 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   .projects-grid, .features-grid, .gameplay-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
   .nav-links { display: none; }
   .nav-burger { display: flex; }
+}
+
+@media (max-width: 900px) {
   .about-grid { grid-template-columns: 1fr; }
   .footer-grid { grid-template-columns: 1fr 1fr; }
   .footer-brand { grid-column: 1 / -1; }
@@ -1182,6 +1193,26 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   .footer-grid { grid-template-columns: 1fr; }
   .footer-bottom { flex-direction: column; }
   .hero { padding-top: calc(var(--nav-h) + 24px); }
+  .section { padding: 64px 20px; }
+  .section-head { margin-bottom: 34px; }
+  .marquee { padding: 16px 0; }
+  .stat { padding: 26px 14px; }
+  .section-stats { padding-top: 40px; padding-bottom: 0; }
+  .cta-band { padding-bottom: 72px; }
+  .footer { padding: 54px 20px 28px; }
+}
+
+@media (max-width: 480px) {
+  .section-head h2, .about-text h2, .cta-card h2, .join-card h2 { text-wrap: balance; }
+  .hero-actions { flex-direction: column; align-items: stretch; }
+  .hero-actions .btn { width: 100%; }
+  .eyebrow { font-size: .56rem; gap: 8px; }
+  .eyebrow::before { width: 20px; }
+  .hero-actions .btn { font-size: .62rem; padding: 14px 18px; }
+  .stats { box-shadow: none; }
+  .stat b { font-size: 1.05rem; }
+  .stat span { font-size: .72rem; letter-spacing: .06em; }
+  .footer-grid { gap: 34px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

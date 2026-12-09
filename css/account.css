@@ -603,3 +603,155 @@ html[data-ui="material"] .acct-id-block .acct-avatar {
   height: 28px;
 }
 .acct-id-block .acct-pencil svg { width: 14px; height: 14px; }
+
+/* ── Discord link ───────────────────────────────────── */
+.acct-block-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.acct-discord-badge {
+  padding: 3px 11px;
+  border-radius: 999px;
+  background: rgba(59, 165, 93, .16);
+  color: #3BA55D;
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .02em;
+}
+html[data-ui="material"] .acct-discord-badge {
+  background: color-mix(in srgb, #3BA55D 18%, transparent);
+  color: #2E7D46;
+}
+html[data-ui="material"][data-mode="dark"] .acct-discord-badge { color: #7BD88F; }
+
+.acct-discord-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 50px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 10px;
+  background: #5865F2;
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: .68rem;
+  font-weight: 400;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  transition: transform .2s, filter .2s, border-radius .35s var(--m-spring);
+}
+.acct-discord-btn:hover { transform: translateY(-2px); filter: brightness(1.08); }
+.acct-discord-btn:active { transform: none; }
+.acct-discord-btn:disabled { opacity: .6; cursor: progress; transform: none; }
+.acct-discord-btn svg { width: 20px; height: 20px; fill: currentColor; }
+html[data-ui="material"] .acct-discord-btn {
+  min-height: 54px;
+  border-radius: 27px;
+  font-family: "Roboto Flex", system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+html[data-ui="material"] .acct-discord-btn:hover { border-radius: 16px; }
+
+.acct-discord-linked {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+  padding: 14px;
+  border: 1px solid var(--acct-border);
+  border-radius: 12px;
+  background: var(--acct-field);
+}
+html[data-ui="material"] .acct-discord-linked { border: 0; border-radius: 20px; background: var(--m-s2); }
+
+.acct-discord-avatar {
+  width: 44px;
+  height: 44px;
+  font-size: 1rem;
+}
+html[data-ui="material"] .acct-discord-linked .acct-discord-avatar {
+  background: #5865F2;
+  color: #fff;
+}
+
+.acct-discord-linked .acct-ghost {
+  width: auto;
+  min-height: 42px;
+  margin: 0 0 0 auto;
+  padding: 0 16px;
+  font-size: .82rem;
+}
+
+/* ── Bot activity ───────────────────────────────────── */
+.acct-activity {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--acct-border);
+}
+.acct-activity-label {
+  font-size: .72rem;
+  font-weight: 600;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--acct-muted);
+}
+html[data-ui="material"] .acct-activity-label { letter-spacing: 0; text-transform: none; font-size: 13px; }
+
+.acct-activity-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.acct-activity-dot {
+  flex: 0 0 auto;
+  width: 10px;
+  height: 10px;
+  margin-top: 7px;
+  border-radius: 50%;
+  background: #3BA55D;
+  box-shadow: 0 0 0 3px rgba(59, 165, 93, .18);
+}
+
+.acct-activity-name { font-weight: 700; line-height: 1.4; }
+.acct-activity-state { margin-top: 2px; font-size: .86rem; color: var(--acct-muted); }
+
+.acct-activity-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.acct-activity-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 1px solid var(--acct-border);
+  border-radius: 999px;
+  background: var(--acct-field);
+  color: var(--acct-text);
+  font-size: .82rem;
+  font-weight: 600;
+  transition: border-color .2s, background .2s;
+}
+.acct-activity-link:hover { border-color: var(--acct-accent); }
+html[data-ui="material"] .acct-activity-link { border: 0; background: var(--m-s2); }
+html[data-ui="material"] .acct-activity-link:hover { background: var(--m-s3); }
+
+/* hidden must win over the display rules above */
+.acct-discord-btn[hidden],
+.acct-discord-linked[hidden],
+.acct-discord-badge[hidden],
+.acct-activity[hidden] { display: none !important; }

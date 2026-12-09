@@ -161,6 +161,43 @@
         </div>
       </section>
 
+      <section class="acct-block acct-discord">
+        <div class="acct-block-head">
+          <h2 data-i18n="accountPage.discordTitle">Discord</h2>
+          <span class="acct-discord-badge" data-discord-badge hidden data-i18n="accountPage.discordOn">Lié</span>
+        </div>
+        <p class="acct-hint" data-i18n="accountPage.discordHint">Lie ton compte Discord pour retrouver tes rôles et ton pseudo Deblock.</p>
+
+        <div class="acct-discord-linked" data-discord-linked hidden>
+          <span class="acct-avatar acct-discord-avatar" data-discord-avatar aria-hidden="true"></span>
+          <div class="acct-id-text">
+            <strong data-discord-name>Discord</strong>
+            <span data-discord-tag>—</span>
+          </div>
+          <button type="button" class="acct-ghost" data-discord-unlink data-i18n="accountPage.discordUnlink">Délier</button>
+        </div>
+
+        <button type="button" class="acct-discord-btn" data-discord-link>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.3 4.4a19.8 19.8 0 0 0-4.9-1.5.1.1 0 0 0-.1 0c-.2.4-.4.9-.6 1.3a18.3 18.3 0 0 0-5.5 0c-.2-.4-.4-.9-.6-1.3a.1.1 0 0 0-.1 0 19.7 19.7 0 0 0-4.9 1.5L.1 18a.1.1 0 0 0 0 .1 19.9 19.9 0 0 0 6 3 .1.1 0 0 0 .1 0c.5-.6.9-1.3 1.2-2a.1.1 0 0 0 0-.1c-.7-.2-1.3-.6-1.9-.9a.1.1 0 0 1 0-.1l.4-.3a.1.1 0 0 1 .1 0 14.2 14.2 0 0 0 12.1 0 .1.1 0 0 1 .1 0l.4.3a.1.1 0 0 1 0 .1c-.6.4-1.2.7-1.9.9a.1.1 0 0 0 0 .1c.4.7.8 1.4 1.3 2a.1.1 0 0 0 .1 0 19.8 19.8 0 0 0 6-3 .1.1 0 0 0 0-.1L20.4 4.5a.1.1 0 0 0-.1-.1zM8 15.3c-1.2 0-2.2-1.1-2.2-2.4S6.8 10.5 8 10.5s2.2 1.1 2.2 2.4-1 2.4-2.2 2.4zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4z"/></svg>
+          <span data-i18n="accountPage.discordLink">Lier mon Discord</span>
+        </button>
+
+        <p class="acct-msg acct-error" data-discord-msg="err" role="alert" hidden></p>
+        <p class="acct-msg acct-ok" data-discord-msg="ok" role="status" hidden></p>
+
+        <div class="acct-activity" data-discord-activity hidden>
+          <p class="acct-activity-label" data-i18n="accountPage.botActivity">Activité du bot</p>
+          <div class="acct-activity-row">
+            <span class="acct-activity-dot" aria-hidden="true"></span>
+            <div>
+              <p class="acct-activity-name" data-activity-name>—</p>
+              <p class="acct-activity-state" data-activity-state hidden></p>
+            </div>
+          </div>
+          <div class="acct-activity-links" data-activity-links></div>
+        </div>
+      </section>
+
       <section class="acct-block">
         <h2 data-i18n="accountPage.profile">Profil</h2>
         <p class="acct-hint" data-i18n="accountPage.profileHint">Le pseudo et l'avatar s'affichent sur les sites Deblock.</p>
@@ -216,6 +253,7 @@
   <script src="../js/theme.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../js/deblock-auth.js"></script>
+  <script src="../js/discord.js"></script>
   <script src="../js/account-page.js"></script>
   <script>i18n.init();</script>
 </body>

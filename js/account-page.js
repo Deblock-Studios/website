@@ -30,6 +30,12 @@
       profileSaved: 'Profil mis à jour.',
       emailSaved: 'Un email de confirmation est parti à la nouvelle adresse.',
       passwordSaved: 'Mot de passe mis à jour.',
+      discordNotEnabled: 'Le lien Discord n\'est pas encore activé. Réessaie plus tard.',
+      discordCanceled: 'Lien Discord annulé.',
+      discordFailed: 'Impossible de lier Discord. Réessaie.',
+      discordUnlinked: 'Discord délié du compte.',
+      discordUnlinkFailed: 'Impossible de délier Discord.',
+      discordUnlinkConfirm: 'Délier ton compte Discord ?',
       generic: 'Une erreur est survenue. Réessaie.',
     },
     en: {
@@ -55,6 +61,12 @@
       profileSaved: 'Profile updated.',
       emailSaved: 'A confirmation email was sent to the new address.',
       passwordSaved: 'Password updated.',
+      discordNotEnabled: 'The Discord link is not enabled yet. Try again later.',
+      discordCanceled: 'Discord link cancelled.',
+      discordFailed: 'Could not link Discord. Try again.',
+      discordUnlinked: 'Discord unlinked from the account.',
+      discordUnlinkFailed: 'Could not unlink Discord.',
+      discordUnlinkConfirm: 'Unlink your Discord account?',
       generic: 'Something went wrong. Try again.',
     },
   };
@@ -81,6 +93,10 @@
   var passForm = document.getElementById('page-password');
   var pickBtn = document.querySelector('[data-avatar-pick]');
   var avatarInput = document.querySelector('[data-avatar-input]');
+  var discordLinkBtn = document.querySelector('[data-discord-link]');
+  var discordUnlinkBtn = document.querySelector('[data-discord-unlink]');
+  var discordLinked = document.querySelector('[data-discord-linked]');
+  var discordBadge = document.querySelector('[data-discord-badge]');
 
   function showPanel(kind) {
     panels.forEach(function (panel) {
@@ -152,6 +168,7 @@
     if (!user) {
       showPanel('out');
       paintAvatar(null);
+      paintDiscord();
       return;
     }
 
@@ -180,6 +197,127 @@
       var mailInput = emailForm.querySelector('input[name="email"]');
       if (mailInput) mailInput.value = user.email || '';
     }
+
+    paintDiscord();
+  }
+
+  /* ── Discord link ──────────────────────────────────── */
+  function discord() {
+    return window.DeblockDiscord || null;
+  }
+
+  function discordMessage(kind, text) {
+    document.querySelectorAll('[data-discord-msg]').forEach(function (el) {
+      el.hidden = true;
+      el.textContent = '';
+    });
+    if (!text) return;
+    var el = document.querySelector('[data-discord-msg="' + kind + '"]');
+    if (el) {
+      el.textContent = text;
+      el.hidden = false;
+    }
+  }
+
+  function discordErrorText(err) {
+    var msg = String((err && err.message) || '');
+    if (/link-unsupported|auth-unavailable|not enabled|provider/i.test(msg)) return t('discordNotEnabled');
+    if (/access_denied|denied|cancel/i.test(msg)) return t('discordCanceled');
+    return t('discordFailed');
+  }
+
+  function paintDiscord() {
+    var api = discord();
+    if (!api) return;
+
+    var identity = api.getIdentity(currentUser());
+    var info = identity ? api.getProfile(identity) : null;
+
+    if (discordLinked) discordLinked.hidden = !identity;
+    if (discordLinkBtn) discordLinkBtn.hidden = !!identity;
+    if (discordBadge) discordBadge.hidden = !identity;
+
+    if (!identity) return;
+
+    /* A stale "link failed" message must not stay above a linked account */
+    var staleError = document.querySelector('[data-discord-msg="err"]');
+    if (staleError) {
+      staleError.hidden = true;
+      staleError.textContent = '';
+    }
+
+    var avatarEl = document.querySelector('[data-discord-avatar]');
+    if (avatarEl) {
+      avatarEl.textContent = '';
+      var initial = (info.name || 'D').trim().charAt(0).toUpperCase() || 'D';
+      if (info.avatar) {
+        var img = document.createElement('img');
+        img.alt = '';
+        img.src = info.avatar;
+        img.addEventListener('error', function () { avatarEl.textContent = initial; });
+        avatarEl.appendChild(img);
+      } else {
+        avatarEl.textContent = initial;
+      }
+    }
+
+    var nameEl = document.querySelector('[data-discord-name]');
+    if (nameEl) nameEl.textContent = info.name || 'Discord';
+    var tagEl = document.querySelector('[data-discord-tag]');
+    if (tagEl) tagEl.textContent = info.username ? '@' + info.username : 'Discord';
+  }
+
+  function renderActivity(activity) {
+    var box = document.querySelector('[data-discord-activity]');
+    if (!box) return;
+    if (!activity) {
+      box.hidden = true;
+      return;
+    }
+    box.hidden = false;
+
+    var nameEl = box.querySelector('[data-activity-name]');
+    var stateEl = box.querySelector('[data-activity-state]');
+    var linksEl = box.querySelector('[data-activity-links]');
+
+    if (nameEl) nameEl.textContent = activity.name || 'Discord';
+    if (stateEl) {
+      var bits = [activity.details, activity.state].filter(Boolean);
+      stateEl.textContent = bits.join(' · ');
+      stateEl.hidden = !bits.length;
+    }
+
+    if (linksEl) {
+      linksEl.textContent = '';
+      (activity.links || []).forEach(function (link) {
+        var a = document.createElement('a');
+        a.className = 'acct-activity-link';
+        a.href = link.url;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.textContent = link.label || link.url;
+        linksEl.appendChild(a);
+      });
+      linksEl.hidden = !linksEl.children.length;
+    }
+  }
+
+  /* An OAuth error comes back in the URL after the Discord round trip */
+  function readUrlError() {
+    function fromParams(str) {
+      if (!str) return '';
+      var params = new URLSearchParams(str.replace(/^[#?]/, ''));
+      var code = params.get('error') || params.get('error_code');
+      if (!code) return '';
+      return (code + ' ' + (params.get('error_description') || '')).trim();
+    }
+    var hash = fromParams(window.location.hash);
+    var query = fromParams(window.location.search);
+    var found = hash || query;
+    if (found) {
+      history.replaceState(null, '', window.location.pathname);
+    }
+    return found;
   }
 
   /* ── Tabs ──────────────────────────────────────────── */
@@ -467,6 +605,49 @@
     if (profileForm) profileForm.addEventListener('submit', onProfile);
     if (emailForm) emailForm.addEventListener('submit', onEmail);
     if (passForm) passForm.addEventListener('submit', onPassword);
+
+    var api = discord();
+
+    if (discordLinkBtn) {
+      discordLinkBtn.addEventListener('click', function () {
+        if (!api) return;
+        discordMessage('', '');
+        discordLinkBtn.disabled = true;
+        api.link()
+          .catch(function (err) { discordMessage('err', discordErrorText(err)); })
+          .then(function () { discordLinkBtn.disabled = false; });
+      });
+    }
+
+    if (discordUnlinkBtn) {
+      discordUnlinkBtn.addEventListener('click', function () {
+        if (!api) return;
+        var identity = api.getIdentity(currentUser());
+        if (!identity) return;
+        if (!window.confirm(t('discordUnlinkConfirm'))) return;
+
+        discordMessage('', '');
+        discordUnlinkBtn.disabled = true;
+        api.unlink(identity)
+          .then(function () {
+            discordMessage('ok', t('discordUnlinked'));
+            paint();
+            setTimeout(paint, 900);
+          })
+          .catch(function () { discordMessage('err', t('discordUnlinkFailed')); })
+          .then(function () { discordUnlinkBtn.disabled = false; });
+      });
+    }
+
+    if (api) {
+      api.onActivityChange(renderActivity);
+      if (api.hasActivitySource()) api.getActivity();
+    }
+
+    var urlError = readUrlError();
+    if (urlError) {
+      discordMessage('err', /denied|cancel/i.test(urlError) ? t('discordCanceled') : discordErrorText(new Error(urlError)));
+    }
 
     var d = auth();
     if (d && typeof d.ready === 'function') {

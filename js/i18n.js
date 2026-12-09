@@ -210,6 +210,12 @@ const TRANSLATIONS = {
     "accountPage.passwordTitle": "Mot de passe",
     "accountPage.passwordHint": "6 caractères minimum.",
     "accountPage.newPassword": "Nouveau mot de passe",
+    "accountPage.discordTitle": "Discord",
+    "accountPage.discordHint": "Lie ton compte Discord pour retrouver tes rôles et ton pseudo Deblock.",
+    "accountPage.discordLink": "Lier mon Discord",
+    "accountPage.discordUnlink": "Délier",
+    "accountPage.discordOn": "Lié",
+    "accountPage.botActivity": "Activité du bot",
   },
 
   en: {
@@ -418,6 +424,12 @@ const TRANSLATIONS = {
     "accountPage.passwordTitle": "Password",
     "accountPage.passwordHint": "6 characters minimum.",
     "accountPage.newPassword": "New password",
+    "accountPage.discordTitle": "Discord",
+    "accountPage.discordHint": "Link your Discord account to use your roles and your Deblock name.",
+    "accountPage.discordLink": "Link my Discord",
+    "accountPage.discordUnlink": "Unlink",
+    "accountPage.discordOn": "Linked",
+    "accountPage.botActivity": "Bot activity",
   },
 };
 

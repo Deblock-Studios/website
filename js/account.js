@@ -26,6 +26,8 @@
       network: 'Connexion impossible. Vérifie ton réseau.',
       banned: 'Ce compte est banni.',
       created: 'Compte créé. Vérifie ton email pour le confirmer.',
+      mfaNeedCode: 'Entre un code à 6 chiffres.',
+      mfaBadCode: 'Code incorrect. Réessaie.',
       generic: 'Une erreur est survenue. Réessaie.',
     },
     en: {
@@ -42,6 +44,8 @@
       network: 'Cannot connect. Check your network.',
       banned: 'This account is banned.',
       created: 'Account created. Check your email to confirm it.',
+      mfaNeedCode: 'Enter a 6-digit code.',
+      mfaBadCode: 'Wrong code. Try again.',
       generic: 'Something went wrong. Try again.',
     },
   };
@@ -49,7 +53,10 @@
   var modal = document.getElementById('acct-modal');
   var loginForm = document.getElementById('acct-login-form');
   var signupForm = document.getElementById('acct-signup-form');
+  var mfaForm = document.getElementById('acct-mfa-form');
   var panels = document.querySelectorAll('[data-acct-panel]');
+  var pendingFactor = null;  /* factor id waiting for a code after sign-in */
+  var gatePending = false;
 
   function lang() {
     /* i18n is a global binding (const), not a window property */
@@ -120,8 +127,8 @@
     var user = currentUser();
     paintChips(user);
 
+    var want = user ? ((pendingFactor || gatePending) ? 'mfa' : 'in') : 'out';
     panels.forEach(function (panel) {
-      var want = user ? 'in' : 'out';
       panel.hidden = panel.getAttribute('data-acct-panel') !== want;
     });
     if (user) {
@@ -250,12 +257,52 @@
         } else {
           await d.login(email, password);
           form.reset();
+          await gate();
           paint();
         }
       } catch (err) {
         message(form, 'err', errorText(err));
       } finally {
         setBusy(form, false);
+      }
+    });
+  }
+
+  /* ── Two-step verification after sign-in ────────────── */
+  async function gate() {
+    var api = window.DeblockMFA;
+    gatePending = true;
+    pendingFactor = null;
+    if (!api) { gatePending = false; return false; }
+    try {
+      var res = await api.gate();
+      pendingFactor = res.needs ? res.factorId : null;
+    } catch (e) {
+      pendingFactor = null;
+    }
+    gatePending = false;
+    return !!pendingFactor;
+  }
+
+  if (mfaForm) {
+    mfaForm.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      clearMessages();
+      var code = String(new FormData(mfaForm).get('code') || '').replace(/\s+/g, '');
+      if (!/^\d{6}$/.test(code)) return message(mfaForm, 'err', t('mfaNeedCode'));
+      var api = window.DeblockMFA;
+      if (!api || !pendingFactor) return message(mfaForm, 'err', t('generic'));
+
+      setBusy(mfaForm, true);
+      try {
+        await api.verify(pendingFactor, code);
+        pendingFactor = null;
+        mfaForm.reset();
+        paint();
+      } catch (err) {
+        message(mfaForm, 'err', /invalid/i.test(String((err && err.message) || '')) ? t('mfaBadCode') : t('generic'));
+      } finally {
+        setBusy(mfaForm, false);
       }
     });
   }
@@ -286,6 +333,7 @@
       var d = auth();
       var logoutBtn = e.target.closest('[data-acct-logout]');
       logoutBtn.disabled = true;
+      pendingFactor = null;
       Promise.resolve(d && d.logout ? d.logout() : null)
         .then(function () {
           clearMessages();

@@ -39,6 +39,13 @@
       discordManualLinking: 'Le lien manuel est désactivé. Dans Supabase : Authentication → Settings → active « Allow manual linking » (Link accounts).',
       discordAlreadyLinked: 'Ce compte Discord est déjà lié à un autre compte Deblock.',
       discordNeedLogin: 'Ta session a expiré. Reconnecte-toi puis réessaie.',
+      mfaNeedCode: 'Entre un code à 6 chiffres.',
+      mfaBadCode: 'Code incorrect. Vérifie l\u2019heure de ton téléphone et réessaie.',
+      mfaError: 'La 2FA ne répond pas. Réessaie dans un instant.',
+      mfaSetupFailed: 'Impossible de préparer la 2FA. Réessaie.',
+      mfaActive: '2FA activée. Un code sera demandé à chaque connexion.',
+      mfaDisabled: '2FA désactivée.',
+      mfaSince: 'Activée le ',
       generic: 'Une erreur est survenue. Réessaie.',
     },
     en: {
@@ -73,6 +80,13 @@
       discordManualLinking: 'Manual linking is off. In Supabase: Authentication → Settings → turn on "Allow manual linking".',
       discordAlreadyLinked: 'This Discord account is already linked to another Deblock account.',
       discordNeedLogin: 'Your session expired. Sign in again and retry.',
+      mfaNeedCode: 'Enter a 6-digit code.',
+      mfaBadCode: 'Wrong code. Check your phone clock and try again.',
+      mfaError: 'Two-step verification is not responding. Try again in a moment.',
+      mfaSetupFailed: 'Could not start 2FA. Try again.',
+      mfaActive: '2FA is on. A code is asked at each sign-in.',
+      mfaDisabled: '2FA is off.',
+      mfaSince: 'Turned on ',
       generic: 'Something went wrong. Try again.',
     },
   };
@@ -103,6 +117,16 @@
   var discordUnlinkBtn = document.querySelector('[data-discord-unlink]');
   var discordLinked = document.querySelector('[data-discord-linked]');
   var discordBadge = document.querySelector('[data-discord-badge]');
+  var mfaSetupForm = document.getElementById('page-mfa-verify');
+  var mfaLoginForm = document.getElementById('page-mfa-login');
+  var mfaOffForm = document.getElementById('page-mfa-off');
+  var mfaStartBtn = document.querySelector('[data-mfa-start]');
+  var mfaCancelBtn = document.querySelector('[data-mfa-cancel]');
+  var mfaBadge = document.querySelector('[data-mfa-badge]');
+  var pendingFactor = null;   /* factor id waiting for a code after sign-in */
+  var setupFactor = null;     /* factor id created by the set-up flow */
+  var activeFactor = null;    /* verified factor id */
+  var gatePending = false;
 
   function showPanel(kind) {
     panels.forEach(function (panel) {
@@ -172,9 +196,20 @@
     var user = currentUser();
 
     if (!user) {
+      pendingFactor = null;
+      gatePending = false;
       showPanel('out');
       paintAvatar(null);
       paintDiscord();
+      return;
+    }
+
+    if (gatePending) {
+      showPanel('loading');
+      return;
+    }
+    if (pendingFactor) {
+      showPanel('mfa');
       return;
     }
 
@@ -204,6 +239,7 @@
       if (mailInput) mailInput.value = user.email || '';
     }
 
+    paintMfa();
     paintDiscord();
   }
 
@@ -217,10 +253,8 @@
       el.hidden = true;
       el.textContent = '';
     });
-    if (!text) {
-      discordDetail('');
-      return;
-    }
+    discordDetail('');
+    if (!text) return;
     var el = document.querySelector('[data-discord-msg="' + kind + '"]');
     if (el) {
       el.textContent = text;
@@ -342,6 +376,197 @@
     return found;
   }
 
+  /* ── Two-step verification (TOTP) ──────────────────── */
+  function mfaApi() {
+    return window.DeblockMFA || null;
+  }
+
+  function mfaMessage(kind, text) {
+    document.querySelectorAll('[data-mfa-msg]').forEach(function (el) {
+      el.hidden = true;
+      el.textContent = '';
+    });
+    mfaDetail('');
+    if (!text) return;
+    var el = document.querySelector('[data-mfa-msg="' + kind + '"]');
+    if (el) {
+      el.textContent = text;
+      el.hidden = false;
+    }
+  }
+
+  function mfaDetail(text) {
+    var el = document.querySelector('[data-mfa-detail]');
+    if (!el) return;
+    el.textContent = text || '';
+    el.hidden = !text;
+  }
+
+  function mfaErrorText(err) {
+    var msg = String((err && err.code) || '') + ' ' + String((err && err.message) || '');
+    if (/invalid_totp|invalid code|invalid_grant|verification failed/i.test(msg)) return t('mfaBadCode');
+    return t('mfaError');
+  }
+
+  function setMfaState(state) {
+    document.querySelectorAll('[data-mfa-state]').forEach(function (el) {
+      el.hidden = el.getAttribute('data-mfa-state') !== state;
+    });
+    if (mfaBadge) mfaBadge.hidden = state !== 'on';
+  }
+
+  function paintMfa() {
+    var api = mfaApi();
+    if (!api || !document.querySelector('.acct-mfa')) return;
+    api.list()
+      .then(function (factors) {
+        activeFactor = factors.verified.length ? factors.verified[0].id : null;
+        if (setupFactor) return;
+        setMfaState(activeFactor ? 'on' : 'off');
+        if (!activeFactor) return;
+        var since = document.querySelector('[data-mfa-since]');
+        if (!since) return;
+        var raw = factors.verified[0].created_at || factors.verified[0].updated_at || '';
+        var date = raw ? new Date(raw) : null;
+        since.textContent = date && !isNaN(date.getTime())
+          ? t('mfaSince') + date.toLocaleDateString(lang() === 'en' ? 'en-GB' : 'fr-FR')
+          : '';
+      })
+      .catch(function () { /* no factor list: leave the card as it is */ });
+  }
+
+  function startMfaSetup() {
+    var api = mfaApi();
+    if (!api) return mfaMessage('err', t('mfaError'));
+    mfaMessage('', '');
+    if (mfaStartBtn) mfaStartBtn.disabled = true;
+    api.list()
+      .then(function (factors) {
+        /* Drop the half-finished factors of an earlier try */
+        return Promise.all(factors.unverified.map(function (f) {
+          return api.unenroll(f.id).catch(function () { return null; });
+        }));
+      })
+      .then(function () { return api.enroll(); })
+      .then(function (res) {
+        setupFactor = res.factorId;
+        var qr = document.querySelector('[data-mfa-qr]');
+        if (qr) {
+          qr.textContent = '';
+          if (res.qr) {
+            var img = document.createElement('img');
+            img.alt = 'QR code';
+            img.src = res.qr;
+            qr.appendChild(img);
+          }
+        }
+        var secret = document.querySelector('[data-mfa-secret]');
+        if (secret) secret.textContent = res.secret || '—';
+        setMfaState('setup');
+        var input = mfaSetupForm && mfaSetupForm.querySelector('input[name="code"]');
+        if (input) input.focus();
+      })
+      .catch(function (err) {
+        mfaMessage('err', t('mfaSetupFailed'));
+        mfaDetail(err && (err.message || String(err)));
+      })
+      .then(function () { if (mfaStartBtn) mfaStartBtn.disabled = false; });
+  }
+
+  function readCode(form) {
+    if (!form) return '';
+    return String(new FormData(form).get('code') || '').replace(/\s+/g, '');
+  }
+
+  function onMfaSetupVerify(e) {
+    e.preventDefault();
+    if (!mfaSetupForm) return;
+    clearMessages(mfaSetupForm);
+    var code = readCode(mfaSetupForm);
+    if (!/^\d{6}$/.test(code)) return showMessage(mfaSetupForm, 'err', t('mfaNeedCode'));
+    var api = mfaApi();
+    if (!api || !setupFactor) return showMessage(mfaSetupForm, 'err', t('mfaError'));
+
+    setBusy(mfaSetupForm, true);
+    api.verify(setupFactor, code)
+      .then(function () {
+        activeFactor = setupFactor;
+        setupFactor = null;
+        mfaSetupForm.reset();
+        setMfaState('on');
+        mfaMessage('ok', t('mfaActive'));
+        paintMfa();
+      })
+      .catch(function (err) {
+        showMessage(mfaSetupForm, 'err', mfaErrorText(err));
+        mfaDetail(err && (err.message || String(err)));
+      })
+      .then(function () { setBusy(mfaSetupForm, false); });
+  }
+
+  function onMfaOff(e) {
+    e.preventDefault();
+    if (!mfaOffForm || !activeFactor) return;
+    clearMessages(mfaOffForm);
+    var code = readCode(mfaOffForm);
+    if (!/^\d{6}$/.test(code)) return showMessage(mfaOffForm, 'err', t('mfaNeedCode'));
+    var api = mfaApi();
+    if (!api) return showMessage(mfaOffForm, 'err', t('mfaError'));
+
+    setBusy(mfaOffForm, true);
+    api.verify(activeFactor, code)
+      .then(function () { return api.unenroll(activeFactor); })
+      .then(function () {
+        activeFactor = null;
+        mfaOffForm.reset();
+        setMfaState('off');
+        mfaMessage('ok', t('mfaDisabled'));
+      })
+      .catch(function (err) {
+        showMessage(mfaOffForm, 'err', mfaErrorText(err));
+        mfaDetail(err && (err.message || String(err)));
+      })
+      .then(function () { setBusy(mfaOffForm, false); });
+  }
+
+  function onMfaLogin(e) {
+    e.preventDefault();
+    if (!mfaLoginForm || !pendingFactor) return;
+    clearMessages(mfaLoginForm);
+    var code = readCode(mfaLoginForm);
+    if (!/^\d{6}$/.test(code)) return showMessage(mfaLoginForm, 'err', t('mfaNeedCode'));
+    var api = mfaApi();
+    if (!api) return showMessage(mfaLoginForm, 'err', t('mfaError'));
+
+    setBusy(mfaLoginForm, true);
+    api.verify(pendingFactor, code)
+      .then(function () {
+        pendingFactor = null;
+        mfaLoginForm.reset();
+        paint();
+      })
+      .catch(function (err) { showMessage(mfaLoginForm, 'err', mfaErrorText(err)); })
+      .then(function () { setBusy(mfaLoginForm, false); });
+  }
+
+  /* After a sign-in: does the account still need its code? */
+  function gate() {
+    var api = mfaApi();
+    gatePending = true;
+    function done(needs) {
+      gatePending = false;
+      return needs;
+    }
+    if (!api) return Promise.resolve(done(false));
+    return api.gate()
+      .then(function (res) {
+        pendingFactor = res.needs ? res.factorId : null;
+        if (pendingFactor) showPanel('mfa');
+        return done(!!pendingFactor);
+      })
+      .catch(function () { return done(false); });
+  }
+
   /* ── Tabs ──────────────────────────────────────────── */
   document.querySelectorAll('[data-acct-mode]').forEach(function (btn) {
     btn.addEventListener('click', function () {
@@ -380,8 +605,9 @@
       .then(function () { return d.login(email, password); })
       .then(function () {
         loginForm.reset();
-        paint();
+        return gate();
       })
+      .then(function (needsCode) { if (!needsCode) paint(); })
       .catch(function (err) { showMessage(loginForm, 'err', errorText(err)); })
       .then(function () { setBusy(loginForm, false); });
   }
@@ -627,6 +853,20 @@
     if (profileForm) profileForm.addEventListener('submit', onProfile);
     if (emailForm) emailForm.addEventListener('submit', onEmail);
     if (passForm) passForm.addEventListener('submit', onPassword);
+    if (mfaSetupForm) mfaSetupForm.addEventListener('submit', onMfaSetupVerify);
+    if (mfaOffForm) mfaOffForm.addEventListener('submit', onMfaOff);
+    if (mfaLoginForm) mfaLoginForm.addEventListener('submit', onMfaLogin);
+    if (mfaStartBtn) mfaStartBtn.addEventListener('click', startMfaSetup);
+    if (mfaCancelBtn) {
+      mfaCancelBtn.addEventListener('click', function () {
+        var api = mfaApi();
+        var id = setupFactor;
+        setupFactor = null;
+        mfaMessage('', '');
+        setMfaState('off');
+        if (api && id) api.unenroll(id).catch(function () {});
+      });
+    }
 
     var api = discord();
 
@@ -682,7 +922,7 @@
     if (d && typeof d.ready === 'function') {
       showPanel('loading');
       d.ready().then(function () {
-        paint();
+        gate().then(function () { paint(); });
         if (typeof d.onAuthStateChanged === 'function') {
           d.onAuthStateChanged(function () { paint(); });
         }

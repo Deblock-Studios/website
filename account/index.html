@@ -136,6 +136,21 @@
       </form>
     </section>
 
+    <!-- SECOND STEP AFTER SIGN-IN -->
+    <section class="acct-block" data-page-panel="mfa" hidden>
+      <h2 data-i18n="accountPage.mfaLoginTitle">Vérification en 2 étapes</h2>
+      <p class="acct-hint" data-i18n="accountPage.mfaLoginHint">Ouvre ton application d'authentification et entre le code à 6 chiffres.</p>
+      <form class="acct-form" id="page-mfa-login" novalidate>
+        <label class="acct-field">
+          <span data-i18n="accountPage.mfaCode">Code à 6 chiffres</span>
+          <input type="text" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" required />
+        </label>
+        <p class="acct-msg acct-error" data-msg="err" role="alert" hidden></p>
+        <button type="submit" class="acct-submit" data-i18n="accountPage.mfaVerify">Vérifier</button>
+        <button type="button" class="acct-ghost" data-page-logout data-i18n="account.logout">Se déconnecter</button>
+      </form>
+    </section>
+
     <!-- LOGGED IN -->
     <div data-page-panel="in" hidden>
 
@@ -199,6 +214,53 @@
         </div>
       </section>
 
+      <section class="acct-block acct-mfa">
+        <div class="acct-block-head">
+          <h2 data-i18n="accountPage.mfaTitle">Double authentification</h2>
+          <span class="acct-badge" data-mfa-badge hidden data-i18n="accountPage.mfaOn">Activée</span>
+        </div>
+        <p class="acct-hint" data-i18n="accountPage.mfaHint">Un code à 6 chiffres de ton application d'authentification, en plus du mot de passe.</p>
+
+        <div data-mfa-state="off">
+          <button type="button" class="acct-submit" data-mfa-start data-i18n="accountPage.mfaStart">Activer la 2FA</button>
+        </div>
+
+        <div data-mfa-state="setup" hidden>
+          <ol class="acct-mfa-steps">
+            <li data-i18n="accountPage.mfaStep1">Scanne ce QR code avec Google Authenticator, Microsoft Authenticator, Authy ou 1Password.</li>
+            <li data-i18n="accountPage.mfaStep2">Entre ensuite le code à 6 chiffres affiché dans l'application.</li>
+          </ol>
+          <div class="acct-mfa-qr" data-mfa-qr></div>
+          <p class="acct-mfa-secret"><span data-i18n="accountPage.mfaSecret">Clé manuelle (si le scan ne marche pas)</span><code data-mfa-secret>—</code></p>
+          <form class="acct-form" id="page-mfa-verify" novalidate>
+            <label class="acct-field">
+              <span data-i18n="accountPage.mfaCode">Code à 6 chiffres</span>
+              <input type="text" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" required />
+            </label>
+            <p class="acct-msg acct-error" data-msg="err" role="alert" hidden></p>
+            <button type="submit" class="acct-submit" data-i18n="accountPage.mfaConfirm">Vérifier et activer</button>
+            <button type="button" class="acct-ghost" data-mfa-cancel data-i18n="accountPage.mfaCancel">Annuler</button>
+          </form>
+        </div>
+
+        <div data-mfa-state="on" hidden>
+          <p class="acct-hint acct-mfa-since" data-mfa-since></p>
+          <form class="acct-form" id="page-mfa-off" novalidate>
+            <p class="acct-hint" data-i18n="accountPage.mfaDisableHint">Entre un code de ton application pour confirmer.</p>
+            <label class="acct-field">
+              <span data-i18n="accountPage.mfaCode">Code à 6 chiffres</span>
+              <input type="text" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" required />
+            </label>
+            <p class="acct-msg acct-error" data-msg="err" role="alert" hidden></p>
+            <button type="submit" class="acct-submit acct-danger" data-i18n="accountPage.mfaDisable">Désactiver la 2FA</button>
+          </form>
+        </div>
+
+        <p class="acct-msg acct-error" data-mfa-msg="err" role="alert" hidden></p>
+        <p class="acct-msg acct-ok" data-mfa-msg="ok" role="status" hidden></p>
+        <p class="acct-error-detail" data-mfa-detail role="note" hidden></p>
+      </section>
+
       <section class="acct-block">
         <h2 data-i18n="accountPage.profile">Profil</h2>
         <p class="acct-hint" data-i18n="accountPage.profileHint">Le pseudo et l'avatar s'affichent sur les sites Deblock.</p>
@@ -255,6 +317,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../js/deblock-auth.js"></script>
   <script src="../js/discord.js"></script>
+  <script src="../js/mfa.js"></script>
   <script src="../js/account-page.js"></script>
   <script>i18n.init();</script>
 </body>

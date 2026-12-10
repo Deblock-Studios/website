@@ -764,3 +764,72 @@ html[data-ui="material"] .acct-activity-link:hover { background: var(--m-s3); }
   word-break: break-word;
 }
 .acct-error-detail[hidden] { display: none !important; }
+
+/* ── Two-step verification (TOTP) ────────────────────── */
+.acct-badge {
+  padding: 3px 11px;
+  border-radius: 999px;
+  background: rgba(59, 165, 93, .16);
+  color: #3BA55D;
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .02em;
+}
+html[data-ui="material"] .acct-badge {
+  background: color-mix(in srgb, #3BA55D 18%, transparent);
+  color: #2E7D46;
+}
+html[data-ui="material"][data-mode="dark"] .acct-badge { color: #7BD88F; }
+.acct-badge[hidden] { display: none !important; }
+
+.acct-mfa-steps {
+  margin: 0 0 16px;
+  padding-left: 20px;
+  font-size: .86rem;
+  line-height: 1.55;
+  color: var(--acct-muted);
+}
+.acct-mfa-steps li { margin-bottom: 4px; }
+
+.acct-mfa-qr {
+  display: flex;
+  justify-content: center;
+  padding: 14px;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  background: #fff;
+}
+.acct-mfa-qr img {
+  display: block;
+  width: 184px;
+  height: 184px;
+}
+
+.acct-mfa-secret {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 18px;
+  font-size: .8rem;
+  color: var(--acct-muted);
+}
+.acct-mfa-secret code {
+  padding: 6px 10px;
+  border: 1px solid var(--acct-border);
+  border-radius: 8px;
+  background: var(--acct-field);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: .82rem;
+  letter-spacing: .06em;
+  word-break: break-all;
+}
+
+.acct-mfa-since { margin-top: 0; }
+.acct-mfa .acct-hint + .acct-form .acct-hint { margin-top: 0; }
+
+.acct-danger { background: #C0384A; color: #fff; }
+html[data-ui="material"] .acct-danger { background: #B3261E; }
+html[data-ui="material"] .acct-danger:hover { background: #8C1D18; }
+
+[data-mfa-state][hidden] { display: none !important; }

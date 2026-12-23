@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 640" width="1024" height="640" font-family="Inter, 'Segoe UI', Roboto, Arial, sans-serif">
+  <rect width="1024" height="640" fill="#202124"/>
+  <!-- tab strip -->
+  <rect width="1024" height="38" fill="#35363a"/>
+  <rect x="10" y="5" width="142" height="33" rx="9" fill="#4b4d51"/>
+  <circle cx="24" cy="21" r="4.5" fill="#8ab4f8"/>
+  <text x="36" y="25" font-size="12" fill="#e8eaed">Nouvel onglet</text>
+  <text x="135" y="25" font-size="13" fill="#9aa0a6">×</text>
+  <text x="166" y="26" font-size="17" fill="#9aa0a6">+</text>
+  <circle cx="1000" cy="20" r="8" fill="none" stroke="#e8eaed" stroke-width="1.6"/>
+  <path d="M1000 13v7" stroke="#e8eaed" stroke-width="1.6" stroke-linecap="round"/>
+  <!-- toolbar -->
+  <rect y="38" width="1024" height="38" fill="#35363a"/>
+  <path d="M33 50l-8 7 8 7" fill="none" stroke="#9aa0a6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M67 50l8 7-8 7" fill="none" stroke="#5f6368" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M104 51a8 8 0 1 1-2 9" fill="none" stroke="#9aa0a6" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M137 49l7 6-7 6v-4h-6v-4h6z" fill="none" stroke="#9aa0a6" stroke-width="1.7" stroke-linejoin="round"/>
+  <rect x="165" y="46" width="735" height="30" rx="15" fill="#292a2d" stroke="#8ab4f8" stroke-width="1.4"/>
+  <rect x="178" y="54" width="9" height="10" rx="2" fill="none" stroke="#9aa0a6" stroke-width="1.4"/>
+  <path d="M180.5 54v-2.5a3 3 0 0 1 6 0V54" fill="none" stroke="#9aa0a6" stroke-width="1.4"/>
+  <text x="197" y="65" font-size="13" fill="#9aa0a6">Rechercher sur le Web ou saisir une adresse</text>
+  <rect x="908" y="46" width="62" height="30" rx="15" fill="#8ab4f8"/>
+  <text x="939" y="65" font-size="12.5" fill="#202124" text-anchor="middle">Aller</text>
+  <circle cx="991" cy="61" r="8" fill="none" stroke="#e8eaed" stroke-width="2"/>
+  <circle cx="991" cy="61" r="3" fill="none" stroke="#e8eaed" stroke-width="2"/>
+  <!-- page -->
+  <text x="512" y="294" font-size="31" font-weight="700" text-anchor="middle"><tspan fill="#f1f3f4">Deblock</tspan><tspan fill="#8ab4f8">Web</tspan></text>
+  <text x="512" y="328" font-size="12" fill="#9aa0a6" text-anchor="middle">Naviguez librement sur le Web</text>
+  <text x="512" y="344" font-size="12" fill="#9aa0a6" text-anchor="middle">par Deblock Studios</text>
+  <g>
+    <g transform="translate(191 386)">
+      <rect width="118" height="97" rx="16" fill="#2b2c30"/>
+      <circle cx="59" cy="36" r="20" fill="#f1f3f4"/>
+      <text x="59" y="42" font-size="19" font-weight="700" fill="#202124" text-anchor="middle">W</text>
+      <text x="59" y="82" font-size="10" fill="#9aa0a6" text-anchor="middle">Wikipédia</text>
+    </g>
+    <g transform="translate(322 386)">
+      <rect width="118" height="97" rx="16" fill="#2b2c30"/>
+      <circle cx="59" cy="36" r="20" fill="#e05a2b"/>
+      <text x="59" y="42" font-size="19" font-weight="700" fill="#fff" text-anchor="middle">D</text>
+      <text x="59" y="82" font-size="10" fill="#9aa0a6" text-anchor="middle">DuckDuckGo</text>
+    </g>
+    <g transform="translate(453 386)">
+      <rect width="118" height="97" rx="16" fill="#2b2c30"/>
+      <circle cx="59" cy="36" r="20" fill="#f1f3f4"/>
+      <text x="59" y="42" font-size="19" font-weight="700" fill="#202124" text-anchor="middle">G</text>
+      <text x="59" y="82" font-size="10" fill="#9aa0a6" text-anchor="middle">GitHub</text>
+    </g>
+    <g transform="translate(584 386)">
+      <rect width="118" height="97" rx="16" fill="#2b2c30"/>
+      <circle cx="59" cy="36" r="20" fill="#f4511e"/>
+      <text x="59" y="42" font-size="19" font-weight="700" fill="#fff" text-anchor="middle">R</text>
+      <text x="59" y="82" font-size="10" fill="#9aa0a6" text-anchor="middle">Reddit</text>
+    </g>
+    <g transform="translate(715 386)">
+      <rect width="118" height="97" rx="16" fill="#2b2c30"/>
+      <circle cx="59" cy="36" r="20" fill="#8ab4f8"/>
+      <text x="59" y="42" font-size="19" font-weight="700" fill="#fff" text-anchor="middle">E</text>
+      <text x="59" y="82" font-size="10" fill="#9aa0a6" text-anchor="middle">Exemple</text>
+    </g>
+  </g>
+</svg>

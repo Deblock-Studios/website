@@ -69,16 +69,8 @@ const TRANSLATIONS = {
     "project.mdb.pill3": "Gratuit",
     "project.mdb.pill4": "Partage",
 
-    "project.wld.tag": "Serveur PvP",
-    "project.wld.name": "Wildium",
-    "project.wld.desc": "Le serveur Luanti PvP Faction où seuls les stratèges survivent. Alliances, raids et batailles épiques dans un monde en guerre permanente.",
-    "project.wld.pill1": "Luanti",
-    "project.wld.pill2": "PvP",
-    "project.wld.pill3": "Factions",
-    "project.wld.pill4": "Arène",
-
-    "project.dc.name": "DeblockCord",
-    "project.dc.desc": "L'alternative de discord mais version Deblock",
+    "project.dweb.name": "DeblockWeb",
+    "project.dweb.desc": "Naviguez sur Internet anonymement sans rien installer. Expérimental.",
 
     "project.link": "Explorer le projet",
 
@@ -298,16 +290,8 @@ const TRANSLATIONS = {
     "project.mdb.pill3": "Free",
     "project.mdb.pill4": "Sharing",
 
-    "project.wld.tag": "PvP server",
-    "project.wld.name": "Wildium",
-    "project.wld.desc": "The Luanti PvP Faction server where only strategists survive. Alliances, raids and epic battles in a world at permanent war.",
-    "project.wld.pill1": "Luanti",
-    "project.wld.pill2": "PvP",
-    "project.wld.pill3": "Factions",
-    "project.wld.pill4": "Arena",
-
-    "project.dc.name": "DeblockCord",
-    "project.dc.desc": "The discord alternative but Deblock version",
+    "project.dweb.name": "DeblockWeb",
+    "project.dweb.desc": "Browse the Internet anonymously without installing anything. Experimental.",
 
     "project.link": "Explore the project",
 

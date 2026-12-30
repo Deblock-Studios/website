@@ -1,0 +1,116 @@
+/* ═══════════════════════════════════════════════════════════
+   DEBLOCK STUDIOS — splash.css
+   Écran d'animation du logo au chargement de index.html.
+   Fond noir AMOLED #000, aucun halo, éclat, reflet ni ombre.
+   Masqué par défaut : ne s'affiche que si <html> a la classe
+   .ds-splash-on (posée par le script en tête de page :
+   1re visite de la session, mouvement non réduit).
+   ═══════════════════════════════════════════════════════════ */
+
+.ds-splash { display: none; }
+
+html.ds-splash-on,
+html.ds-splash-on body { overflow: hidden; }
+
+html.ds-splash-on .ds-splash {
+  display: grid;
+  place-items: center;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  padding: clamp(20px, 5vw, 48px);
+  background: #000000;
+  cursor: pointer;
+  opacity: 1;
+  transition: opacity 0.46s ease;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html.ds-splash-on.ds-splash-out .ds-splash { opacity: 0; }
+
+.ds-splash-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+}
+
+/* ── Logo (mêmes tracés que images/logo-deblock.svg) ──── */
+
+.ds-splash-logo {
+  display: block;
+  width: clamp(200px, 64vw, 420px);
+  max-width: 100%;
+  height: auto;
+  overflow: visible; /* les crochets arrivent de l'extérieur du cadre */
+}
+
+.ds-bracket,
+.ds-d-pulse,
+.ds-splash-rule { transform-box: fill-box; }
+
+.ds-bracket,
+.ds-d-pulse { transform-origin: 50% 50%; }
+
+.ds-splash-rule { transform-origin: 0% 50%; }
+
+/* ── Signature ────────────────────────────────────────── */
+
+.ds-splash-wordmark {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.2em 0.9em;
+  margin-top: clamp(10px, 2.4vw, 20px);
+  font-family: 'Press Start 2P', ui-monospace, 'Courier New', monospace;
+  font-weight: 400;
+  font-size: clamp(9px, 2.2vw, 13px);
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  color: #f6efe3;
+  text-align: center;
+  user-select: none;
+}
+
+.ds-word { display: inline-flex; }
+
+.ds-ch {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+.ds-splash-rule {
+  display: block;
+  width: clamp(56px, 14vw, 84px);
+  height: 3px;
+  margin-top: clamp(10px, 2.2vw, 16px);
+  border-radius: 2px;
+  background: #ff9f00;
+}
+
+/* ── Indice « Passer » ────────────────────────────────── */
+
+.ds-splash-skip {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(22px, 6vh, 52px);
+  translate: -50% 0;
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(246, 239, 227, 0.5);
+  white-space: nowrap;
+}
+
+/* ── Mouvement réduit : pas de splash du tout (le script
+      en tête de page ne pose pas la classe), et si le réglage
+      change pendant l'animation, le JS termine sans fondu. ── */
+@media (prefers-reduced-motion: reduce) {
+  html.ds-splash-on .ds-splash { display: none; }
+  html.ds-splash-on,
+  html.ds-splash-on body { overflow: auto; }
+}

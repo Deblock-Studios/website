@@ -17,14 +17,18 @@ jobs:
           ref: main
       - name: Download screenshot
         run: curl -fsSL "https://envs.sh/9bzKdBmM.avif" -o images/multicraft-info.avif
-      - name: Commit screenshot
+      - name: Update home page reference
+        run: |
+          sed -i 's#images/multicraft-info\.png#images/multicraft-info.avif#' index.html
+          git rm -q --ignore-unmatch images/multicraft-info.png
+      - name: Commit changes
         run: |
           git config user.name "lucas76-max"
           git config user.email "207845454+lucas76-max@users.noreply.github.com"
-          git add images/multicraft-info.avif
+          git add -A
           if git diff --cached --quiet; then
             echo "No change"
             exit 0
           fi
-          git commit -m "Update MultiCraft Info screenshot"
+          git commit -m "Point home page to new MultiCraft Info screenshot"
           git push

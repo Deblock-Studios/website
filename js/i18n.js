@@ -29,6 +29,7 @@ const TRANSLATIONS = {
     "hero.cta.primary": "Explorer nos créations",
     "hero.cta.ghost": "Le studio",
     "hero.scroll": "Défiler",
+    "splash.skip": "Passer",
 
     /* ── Marquee ── */
     "marquee.1": "Sites web",
@@ -250,6 +251,7 @@ const TRANSLATIONS = {
     "hero.cta.primary": "Explore our work",
     "hero.cta.ghost": "The studio",
     "hero.scroll": "Scroll",
+    "splash.skip": "Skip",
 
     /* ── Marquee ── */
     "marquee.1": "Websites",
